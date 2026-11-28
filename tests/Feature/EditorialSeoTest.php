@@ -26,6 +26,24 @@ class EditorialSeoTest extends TestCase
             ->assertDontSee('from official partners');
     }
 
+    public function test_catalog_and_reviewed_offer_copy_does_not_imply_official_partnership(): void
+    {
+        $brand = Brand::create(['name' => 'Provider', 'slug' => 'provider', 'is_published' => true]);
+        $category = Category::create(['name' => 'Software', 'slug' => 'software', 'is_published' => true]);
+        $offer = Offer::create([
+            'brand_id' => $brand->id, 'category_id' => $category->id, 'title' => 'Education offer',
+            'slug' => 'education-offer', 'summary' => 'Summary', 'description' => 'Details',
+            'partner_url' => 'https://example.org/redeem', 'is_published' => true,
+        ]);
+        $offer->forceFill(['partner_reviewed_at' => now()])->save();
+
+        $this->get('/offers')->assertOk()->assertDontSee('official partner offers');
+        $this->get('/offers/education-offer')->assertOk()
+            ->assertSee('Visit provider website')
+            ->assertSee('href="https://example.org/redeem"', false)
+            ->assertDontSee('Visit official partner');
+    }
+
     public function test_articles_and_pages_are_public_only_when_published(): void
     {
         Article::create([
