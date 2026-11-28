@@ -22,6 +22,8 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-production}
+      GA4_ENABLED: ${GA4_ENABLED:-false}
+      GA4_MEASUREMENT_ID: ${GA4_MEASUREMENT_ID:-}
       APP_DEBUG: ${APP_DEBUG:-false}
       APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
       APP_URL: ${APP_URL:-http://localhost:8080}

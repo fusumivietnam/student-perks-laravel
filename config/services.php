@@ -14,6 +14,11 @@ return [
     |
     */
 
+    'ga4' => [
+        'enabled' => env('GA4_ENABLED', false),
+        'measurement_id' => env('GA4_MEASUREMENT_ID', ''),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
