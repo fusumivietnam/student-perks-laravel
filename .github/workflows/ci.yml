@@ -315,36 +315,7 @@ jobs:
           "${compose[@]}" exec -T app php artisan migrate --force
           "${compose[@]}" exec -T app php-fpm -t
           "${compose[@]}" exec -T db sh -c 'PGPASSWORD="$APP_DB_PASSWORD" psql -h 127.0.0.1 -U "$APP_DB_USER" -d "$POSTGRES_DB" -Atqc "SELECT count(*) FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication AND NOT rolbypassrls"' | grep -Fx 1
-          "${compose[@]}" exec -T db sh -c 'PGPASSWORD="$APP_DB_PASSWORD" psql -h 127.0.0.1 -U "$APP_DB_USER" -d "$POSTGRES_DB" -Atqc "SELECT count(*) FROM migrations"' | grep -E '^[1-9][0-9]*
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: browser-acceptance-${{ github.run_id }}
-          path: artifacts/acceptance/
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Write CI evidence summary
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        shell: bash
-        run: |
-          {
-            echo '## Laravel CI evidence'
-            printf '\n- Event: `%s`\n' "$GITHUB_EVENT_NAME"
-            printf -- '- Checked out revision: `%s`\n' "$(git rev-parse HEAD 2>/dev/null || echo unavailable)"
-            printf -- '- Event revision: `%s`\n' "$GITHUB_SHA"
-            if [ -n "$PR_HEAD_SHA" ]; then
-              printf -- '- PR head: `%s`\n' "$PR_HEAD_SHA"
-            fi
-            printf -- '- Status before runner cleanup: **%s**\n' "$JOB_STATUS"
-            printf -- '- Run: [%s](%s/%s/actions/runs/%s) (attempt %s)\n' "$GITHUB_RUN_ID" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
-            echo '- Browser acceptance evidence: see run artifacts when generated.'
-            echo '- Production and human acceptance are separate gates.'
-          } >> "$GITHUB_STEP_SUMMARY"
-
+          "${compose[@]}" exec -T db sh -c 'PGPASSWORD="$APP_DB_PASSWORD" psql -h 127.0.0.1 -U "$APP_DB_USER" -d "$POSTGRES_DB" -Atqc "SELECT count(*) FROM migrations"' | grep -E '^[1-9][0-9]*$'
           test "$(docker inspect --format '{{.HostConfig.LogConfig.Type}}' "$("${compose[@]}" ps -q app)")" = local
           test "$(docker inspect --format '{{.HostConfig.Memory}}' "$("${compose[@]}" ps -q app)")" = 805306368
           test "$(docker inspect --format '{{(index (index .HostConfig.PortBindings "80/tcp") 0).HostIp}}' "$("${compose[@]}" ps -q web)")" = 127.0.0.1
