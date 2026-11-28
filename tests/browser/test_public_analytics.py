@@ -37,7 +37,7 @@ class AnalyticsConsentBrowserTest(unittest.TestCase):
         <section id="analytics-options" hidden><button data-analytics-reject>Reject analytics</button>
         <button data-analytics-accept>Accept analytics</button></section></div>
         <script type="module" src="%s"></script></body></html>""" % asset
-        page.route("**/analytics-ci-fixture*", lambda route: route.fulfill(
+        self.context.route("**/analytics-ci-fixture*", lambda route: route.fulfill(
             status=200, content_type="text/html", body=fixture))
         page.goto("/analytics-ci-fixture?q=private%40example.org")
         expect(page.get_by_role("button", name="Reject analytics")).to_be_visible()
@@ -57,8 +57,13 @@ class AnalyticsConsentBrowserTest(unittest.TestCase):
         self.assertEqual(views[0][2]["page_location"], "https://example.test/search")
         self.assertEqual(views[0][2]["page_referrer"], "")
         self.assertNotIn("private", str(events))
-        page.get_by_role("button", name="Cookie preferences").click()
-        page.get_by_role("button", name="Reject analytics").click()
+        other = self.context.new_page()
+        other.goto("/analytics-ci-fixture")
+        expect(other.locator('script[src*="googletagmanager.com"]')).to_have_count(1)
+        other.get_by_role("button", name="Cookie preferences").click()
+        other.get_by_role("button", name="Reject analytics").click()
+        expect(other.locator('script[src*="googletagmanager.com"]')).to_have_count(0)
+        other.close()
         page.wait_for_load_state("load")
         expect(page.get_by_role("button", name="Cookie preferences")).to_be_visible()
         expect(page.locator('script[src*="googletagmanager.com"]')).to_have_count(0)

@@ -102,10 +102,25 @@ if (root) {
     reject.addEventListener('click', () => choose('rejected'));
     window.addEventListener('storage', event => {
         if (event.key === storageKey || event.key === null) {
-            if (loaded && event.newValue !== 'accepted') {
+            choice = event.newValue;
+            if (loaded && choice !== 'accepted') {
                 stopAnalytics();
                 location.reload();
+            } else {
+                showOptions(choice !== 'accepted' && choice !== 'rejected');
             }
+        }
+    });
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted || !loaded) return;
+        try {
+            choice = localStorage.getItem(storageKey);
+        } catch {
+            choice = null;
+        }
+        if (choice !== 'accepted') {
+            stopAnalytics();
+            location.reload();
         }
     });
     startAnalytics();
