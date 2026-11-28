@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ $__env->yieldContent('description', 'Find current student discounts, free plans and education offers from official partners.') }}">
+    <meta name="description" content="{{ $__env->yieldContent('description', 'Discover student discounts, free plans and education offers from independent providers.') }}">
     <meta name="robots" content="{{ request()->has('page') && request()->routeIs('offers.index', 'search', 'brands.index', 'brands.show', 'categories.show', 'articles.index') ? 'noindex,follow' : $__env->yieldContent('robots', 'index,follow') }}">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:type" content="{{ $__env->yieldContent('og_type', 'website') }}">
@@ -43,7 +43,7 @@
                     @endforeach
                 </nav>
             </div>
-            <p class="mt-6 max-w-3xl leading-relaxed">Offers are informational. Partners determine eligibility, availability and redemption. Always verify terms on the partner website.</p>
+            <p class="mt-6 max-w-3xl leading-relaxed">Student Perks Hub is an independent information directory. Providers determine eligibility, availability and redemption. Always verify terms on the provider website.</p>
         </div>
     </footer>
 </body>
