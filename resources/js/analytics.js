@@ -54,10 +54,29 @@ if (root) {
         document.head.append(script);
     }
 
+    function stopAnalytics() {
+        window['ga-disable-' + id] = true;
+        // Remove accessible first-party GA cookies, including parent-domain variants.
+        const hosts = location.hostname.split('.');
+        const domains = ['', ...hosts.map((_, index) => hosts.slice(index).join('.'))];
+        for (const cookie of document.cookie.split(';')) {
+            const name = cookie.split('=')[0].trim();
+            if (name !== '_ga' && !name.startsWith('_ga_')) continue;
+            for (const domain of domains) {
+                document.cookie = name + '=; Max-Age=0; Path=/; Secure' + (domain ? '; Domain=' + domain : '');
+            }
+        }
+    }
+
     function choose(value) {
         try {
             localStorage.setItem(storageKey, value);
         } catch {
+            if (value === 'rejected') {
+                stopAnalytics();
+                choice = null;
+                showOptions(true);
+            }
             return;
         }
         choice = value;
@@ -65,8 +84,9 @@ if (root) {
         preferences.focus();
         if (value === 'accepted') {
             startAnalytics();
-        } else if (loaded) {
-            window['ga-disable-' + id] = true;
+        } else {
+            stopAnalytics();
+            if (!loaded) return;
             // Remove the loaded third-party runtime by navigating to a clean page.
             location.reload();
         }
@@ -83,7 +103,7 @@ if (root) {
     window.addEventListener('storage', event => {
         if (event.key === storageKey || event.key === null) {
             if (loaded && event.newValue !== 'accepted') {
-                window['ga-disable-' + id] = true;
+                stopAnalytics();
                 location.reload();
             }
         }
