@@ -4,7 +4,7 @@
 @if(request()->has('page') || $offers->currentPage() > 1 || (!($hideFilters ?? false) && (request()->routeIs('search') || request()->hasAny(['q', 'brand', 'category', 'type', 'sort']))))
     @section('robots', 'noindex,follow')
 @endif
-@section('description', filled($description ?? null) ? $description : 'Explore current education benefits and official partner offers.')
+@section('description', filled($description ?? null) ? $description : 'Explore current education benefits and offers from external providers.')
 
 @section('content')
     @if($hideFilters ?? false)

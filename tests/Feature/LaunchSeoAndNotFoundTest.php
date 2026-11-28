@@ -30,7 +30,7 @@ class LaunchSeoAndNotFoundTest extends TestCase
 
         $this->get(route('brands.show', 'empty-description-brand'))
             ->assertOk()
-            ->assertSee('Explore current education benefits and official partner offers.')
+            ->assertSee('Explore current education benefits and offers from external providers.')
             ->assertDontSee('<meta name="description" content="">', false);
     }
 

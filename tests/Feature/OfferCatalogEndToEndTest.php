@@ -57,7 +57,7 @@ class OfferCatalogEndToEndTest extends TestCase
             ->assertOk()
             ->assertSee('Private admin preview')
             ->assertSee($offer->title)
-            ->assertDontSee('Visit official partner');
+            ->assertDontSee('Visit provider website');
 
         $offer->update(['is_published' => true]);
 
@@ -65,18 +65,18 @@ class OfferCatalogEndToEndTest extends TestCase
         $this->get(route('offers.show', $offer->slug))->assertOk()
             ->assertSee($offer->title)
             ->assertSee('awaiting editorial review')
-            ->assertDontSee('Visit official partner');
+            ->assertDontSee('Visit provider website');
 
         $offer->forceFill(['partner_reviewed_at' => now()])->save();
         $this->get(route('offers.show', $offer->slug))->assertOk()
-            ->assertSee('Visit official partner')
+            ->assertSee('Visit provider website')
             ->assertSee('https://example.com/e2e-offer');
 
         $offer->update(['partner_url' => 'https://example.org/new-terms']);
         $this->assertNull($offer->fresh()->partner_reviewed_at);
         $this->get(route('offers.show', $offer->slug))->assertOk()
             ->assertSee('awaiting editorial review')
-            ->assertDontSee('Visit official partner');
+            ->assertDontSee('Visit provider website');
 
         $offer->update(['is_published' => false]);
         $this->get(route('offers.show', $offer->slug))->assertNotFound();
@@ -95,7 +95,7 @@ class OfferCatalogEndToEndTest extends TestCase
             ->assertSee('href="#offer-partner"', false)
             ->assertSee('id="offer-partner"', false)
             ->assertSee('awaiting editorial review')
-            ->assertDontSee('Visit official partner');
+            ->assertDontSee('Visit provider website');
 
         $offer->update(['eligibility' => '', 'redemption_steps' => '']);
         $this->get(route('offers.show', $offer->slug))->assertOk()
@@ -109,7 +109,7 @@ class OfferCatalogEndToEndTest extends TestCase
         $this->actingAs($admin)->get(route('offers.preview', $offer))->assertOk()
             ->assertSee('href="#offer-partner"', false)
             ->assertSee('External redemption links are disabled in preview.')
-            ->assertDontSee('Visit official partner');
+            ->assertDontSee('Visit provider website');
     }
 
     public function test_public_catalog_respects_scheduling_and_parent_visibility(): void
