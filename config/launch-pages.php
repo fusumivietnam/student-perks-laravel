@@ -13,17 +13,17 @@ return [
         'body' => <<<'COPY'
 About Student Perks Hub
 
-Student Perks Hub is a directory of student-focused offers, education resources and guides. We help visitors find potential benefits and understand what to check before redeeming an offer.
+Student Perks Hub is an independently operated directory of student-focused offers, education resources and guides. We help visitors find potential benefits and understand what to check before redeeming an offer.
 
 How the directory works
-Our editorial team curates information about partner promotions, including eligibility conditions, redemption steps and links to the relevant provider. Availability and terms may change, so visitors should confirm the current offer directly with its provider.
+The directory curates information about provider offers, including eligibility conditions, redemption steps and links to the relevant provider. Availability and terms may change, so visitors should confirm the current offer directly with its provider.
 
 Our editorial approach
-We aim to keep listings useful, clearly attributed and up to date. Published offers may be temporarily unavailable while a partner destination is reviewed.
+We aim to keep listings useful, clearly attributed and up to date. External offer links may be temporarily unavailable while the destination is reviewed.
 
 Who operates this website
-Legal operator: [LEGAL ENTITY NAME]
-Registered address: [BUSINESS ADDRESS]
+Legal operator: [PUBLIC OPERATOR NAME]
+Public contact address (if required): [PUBLIC CONTACT ADDRESS IF REQUIRED]
 Public contact email: [CONTACT EMAIL]
 
 These operator details must be confirmed before this page is published.
@@ -36,14 +36,14 @@ COPY,
         'body' => <<<'COPY'
 Privacy Policy — DRAFT FOR REVIEW
 Effective date: [EFFECTIVE DATE]
-Data controller/operator: [LEGAL ENTITY NAME]
+Data controller/operator: [PUBLIC OPERATOR NAME]
 Contact: [PRIVACY CONTACT EMAIL]
 
 1. Scope
 This policy describes how Student Perks Hub handles personal information when visitors use the website. It must be updated to reflect the actual production deployment and any third-party services in use.
 
 2. Information collected
-[VERIFY AND LIST ACTUAL DATA COLLECTED: account details, contact submissions, server logs, cookies, analytics, and any student verification information. Remove items that are not collected.]
+The directory does not provide public student accounts, student document uploads or on-site student verification. [VERIFY ACTUAL SERVER LOGS, COOKIES, ADMIN ACCOUNT DATA, EMAIL CORRESPONDENCE AND ANY ANALYTICS OR THIRD-PARTY SERVICES IN THE DEPLOYED ENVIRONMENT.]
 
 3. Why information is used
 [DOCUMENT EACH ACTUAL PURPOSE AND APPLICABLE LEGAL BASIS, INCLUDING SERVICE DELIVERY, SECURITY, SUPPORT AND ANALYTICS WHERE RELEVANT.]
@@ -73,7 +73,7 @@ COPY,
         'body' => <<<'COPY'
 Terms of Use — DRAFT FOR REVIEW
 Effective date: [EFFECTIVE DATE]
-Website operator: [LEGAL ENTITY NAME]
+Website operator: [PUBLIC OPERATOR NAME]
 Contact: [LEGAL CONTACT EMAIL]
 
 1. The service
@@ -83,10 +83,10 @@ Student Perks Hub provides informational listings of student-related promotions 
 Each provider may set its own qualification, verification, geographic, expiry and redemption rules. Before relying on an offer, check its official destination and terms.
 
 3. Acceptable use
-Visitors must not misuse the service, interfere with access, or submit misleading information. [ADD REQUIREMENTS RELEVANT TO ACTUAL ACCOUNTS, USER SUBMISSIONS OR VERIFICATION FEATURES.]
+Visitors must not misuse the service, interfere with access, or submit misleading information. The public directory does not issue offers, collect student verification documents or process purchases.
 
 4. Ownership and content
-[IDENTIFY RIGHTS IN SITE CONTENT, BRAND REFERENCES, USER SUBMISSIONS AND CORRECTION/TAKEDOWN PROCESS.]
+[IDENTIFY RIGHTS IN SITE CONTENT, BRAND REFERENCES AND CORRECTION/TAKEDOWN PROCESS.]
 
 5. Links to external providers
 External websites and transactions are operated independently. [CONFIRM THE WEBSITE'S ACTUAL RELATIONSHIP WITH PARTNERS AND ANY AFFILIATE DISCLOSURES.]
@@ -103,19 +103,19 @@ COPY,
     'contact' => [
         'label' => 'Contact',
         'title' => 'Contact Us',
-        'seo_description' => 'How to contact the Student Perks Hub team.',
+        'seo_description' => 'How to contact the operator of Student Perks Hub.',
         'body' => <<<'COPY'
 Contact Student Perks Hub
 
-For questions, listing corrections or partnership inquiries, please contact the website team.
+For questions, listing corrections or partnership inquiries, please contact the website operator.
 
 General support: [SUPPORT EMAIL]
 Partnership inquiries: [PARTNERSHIPS EMAIL]
 Privacy requests: [PRIVACY CONTACT EMAIL]
 
-Website operator: [LEGAL ENTITY NAME]
-Business address: [BUSINESS ADDRESS]
-Support hours and expected response time: [VERIFIED SUPPORT HOURS]
+Website operator: [PUBLIC OPERATOR NAME]
+Public contact address (if required): [PUBLIC CONTACT ADDRESS IF REQUIRED]
+Response expectations: [CONFIRMED RESPONSE INFORMATION]
 
 When reporting an incorrect offer, please include the offer URL and the issue you encountered. Do not send passwords or sensitive identity documents by email.
 
@@ -125,13 +125,13 @@ COPY,
     'disclaimer' => [
         'label' => 'Disclaimer',
         'title' => 'Disclaimer',
-        'seo_description' => 'Important information about student offers and external partner listings.',
+        'seo_description' => 'Important information about student offers and external provider listings.',
         'body' => <<<'COPY'
 Disclaimer — DRAFT FOR REVIEW
 
 Student Perks Hub provides informational summaries of offers, student benefits and learning resources. We are not the issuer of third-party promotions unless a listing expressly states otherwise.
 
-Partner websites control their own availability, prices, eligibility requirements, verification, redemption and customer support. Always review the current details on the official provider website before making a decision.
+Provider websites control their own availability, prices, eligibility requirements, verification, redemption and customer support. Always review the current details on the official provider website before making a decision.
 
 We aim to keep content accurate, but promotions can change or expire without notice. A listing does not guarantee an offer, endorsement or eligibility.
 

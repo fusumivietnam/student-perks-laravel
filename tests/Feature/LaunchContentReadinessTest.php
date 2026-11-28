@@ -124,6 +124,23 @@ class LaunchContentReadinessTest extends TestCase
         $this->assertSame(" \t\r\n\v", Page::where('slug', 'privacy')->value('body'));
     }
 
+    public function test_published_unresolved_editorial_templates_block_launch_without_mutation(): void
+    {
+        $this->publishLegalPages();
+        $body = config('launch-pages.about.body');
+        Page::where('slug', 'about')->update(['body' => $body]);
+        Page::where('slug', 'privacy')->update(['body' => 'Privacy Policy — DRAFT FOR REVIEW']);
+        $offer = $this->createOffer();
+        $offer->forceFill(['partner_reviewed_at' => now()])->save();
+
+        $this->assertSame(1, Artisan::call('launch:check'));
+        $output = Artisan::output();
+        $this->assertStringContainsString('Published legal/information page contains draft markers: /pages/about', $output);
+        $this->assertStringContainsString('Published legal/information page contains draft markers: /pages/privacy', $output);
+        $this->assertSame($body, Page::where('slug', 'about')->value('body'));
+        $this->assertTrue(Page::where('slug', 'about')->firstOrFail()->is_published);
+    }
+
     public function test_legacy_published_slugs_are_audited_without_rewriting_them(): void
     {
         $this->publishLegalPages();
