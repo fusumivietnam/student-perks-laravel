@@ -134,8 +134,9 @@ class LaunchContentReadinessTest extends TestCase
         $offer->forceFill(['partner_reviewed_at' => now()])->save();
 
         $this->assertSame(1, Artisan::call('launch:check'));
-        $this->assertStringContainsString('Published legal/information page contains draft markers: /pages/about', Artisan::output());
-        $this->assertStringContainsString('Published legal/information page contains draft markers: /pages/privacy', Artisan::output());
+        $output = Artisan::output();
+        $this->assertStringContainsString('Published legal/information page contains draft markers: /pages/about', $output);
+        $this->assertStringContainsString('Published legal/information page contains draft markers: /pages/privacy', $output);
         $this->assertSame($body, Page::where('slug', 'about')->value('body'));
         $this->assertTrue(Page::where('slug', 'about')->firstOrFail()->is_published);
     }
