@@ -45,6 +45,7 @@
             </div>
             <p class="mt-6 max-w-3xl leading-relaxed">Student Perks Hub is an independent information directory. Providers determine eligibility, availability and redemption. Always verify terms on the provider website.</p>
         </div>
+        @include('partials.analytics-consent')
     </footer>
 </body>
 </html>
