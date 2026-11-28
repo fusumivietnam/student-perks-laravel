@@ -69,6 +69,10 @@ Artisan::command('launch:check', function (): int {
         } elseif (trim((string) $page->body) === '') {
             $this->error("[BLOCK] Published legal/information page has no content: /pages/{$slug}");
             $blockers++;
+        } elseif (preg_match('/\\[[A-Z][A-Z0-9 ,:;\\/\\-]*\\]|DRAFT FOR REVIEW/i', (string) $page->body) === 1) {
+            $this->error("[BLOCK] Published legal/information page contains draft markers: /pages/{$slug}");
+            $this->line('       Action: replace unresolved template fields and review the page in Filament before launch.');
+            $blockers++;
         }
     }
 
