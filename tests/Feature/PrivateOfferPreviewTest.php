@@ -46,7 +46,7 @@ class PrivateOfferPreviewTest extends TestCase
             ->assertSee('Preview Category')
             ->assertDontSee('href="'.route('brands.show', $brand->slug).'"', false)
             ->assertDontSee('href="'.route('categories.show', $category->slug).'"', false)
-            ->assertDontSee('Visit official partner')
+            ->assertDontSee('Visit provider website')
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
             ->assertHeader('Cache-Control', 'must-revalidate, no-cache, no-store, private');
 
@@ -74,7 +74,7 @@ class PrivateOfferPreviewTest extends TestCase
         $this->get('/offers/public-student-offer')->assertOk()
             ->assertSee('href="'.route('brands.show', $brand->slug).'"', false)
             ->assertSee('href="'.route('categories.show', $category->slug).'"', false)
-            ->assertSee('Visit official partner');
+            ->assertSee('Visit provider website');
     }
 
     public function test_preview_does_not_persist_or_publish_any_changes(): void

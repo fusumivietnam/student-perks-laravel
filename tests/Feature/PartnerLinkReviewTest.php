@@ -103,7 +103,7 @@ class PartnerLinkReviewTest extends TestCase
 
         $this->assertNull($offer->fresh()->partner_reviewed_at);
         $this->get('/offers/changed-destination')->assertOk()
-            ->assertDontSee('Visit official partner');
+            ->assertDontSee('Visit provider website');
 
         Livewire::test(ListOffers::class)
             ->callTableAction('confirmPartnerReview', $offer, data: ['reviewed_url' => $offer->partner_url])
@@ -111,7 +111,7 @@ class PartnerLinkReviewTest extends TestCase
 
         $this->assertNotNull($offer->fresh()->partner_reviewed_at);
         $this->get('/offers/changed-destination')->assertOk()
-            ->assertSee('Visit official partner');
+            ->assertSee('Visit provider website');
     }
 
     public function test_partner_cta_status_matches_public_visibility_and_invalid_urls_cannot_be_reviewed(): void

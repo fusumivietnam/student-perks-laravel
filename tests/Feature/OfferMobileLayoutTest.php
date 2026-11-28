@@ -34,7 +34,7 @@ class OfferMobileLayoutTest extends TestCase
             ->assertSeeInOrder([
                 'Mobile Learning Discount',
                 'aria-label="Offer details and partner link"',
-                'Visit official partner',
+                'Visit provider website',
                 'About this offer',
             ], false)
             ->assertSee('lg:col-start-2 lg:row-start-1 lg:row-span-2', false)
