@@ -2,6 +2,10 @@
 
 Self-hosted information directory for education discounts, trials, credits and partner offers. The site **publishes offers and sends visitors to partner websites**. Student verification and redemption happen on partners' own sites. No public student accounts or document collection.
 
+## Project ownership
+
+Student Perks Hub is a personal, independently maintained application, not an open-source project. The application package metadata declares `proprietary`; this does not change the licenses of Laravel, Filament or other third-party components, or revoke any rights previously granted under applicable licenses. Preserve upstream license and copyright notices. Public repository visibility is not an invitation to reuse the application's original code. Repository access and any formal licensing terms are owner decisions.
+
 ## Architecture locked
 
 | Layer | Choice |

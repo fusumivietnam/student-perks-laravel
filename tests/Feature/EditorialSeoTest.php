@@ -17,6 +17,15 @@ class EditorialSeoTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_public_homepage_describes_an_independent_directory_without_claiming_official_partnership(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Discover student discounts, free plans and education offers from independent providers.')
+            ->assertSee('Student Perks Hub is an independent information directory.')
+            ->assertDontSee('from official partners');
+    }
+
     public function test_articles_and_pages_are_public_only_when_published(): void
     {
         Article::create([
