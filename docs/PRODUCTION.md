@@ -58,7 +58,7 @@ curl -f https://your-domain/up
 
 **Rollback:** deploy the previously verified Git commit/image. If a migration changed the schema incompatibly, rolling back the app image alone may be unsafe. Restore the pre-deploy database dump and uploads in a **controlled maintenance window**, only after verifying destination identity and recovery impact. Never use `docker compose down -v` or `migrate:fresh` in production.
 
-Restore rehearsal (in **isolated throwaway environment only**) must be completed before declaring M4 DONE: `pg_restore --clean --if-exists` into a dedicated disposable DB, extract media backup into isolated media volume, and verify sample rows/media links. Do not issue `pg_restore --clean` against production.
+Restore rehearsal (in **isolated throwaway environment only**) must be completed before declaring M4 DONE. Initialize an empty database with the production application role and schema grants first; restore with `pg_restore --exit-on-error --no-owner --no-privileges --role=<application-role>` as the bootstrap administrator. Verify restored table ownership, sample rows, writes, identity sequences and Laravel migrations as the application role. Extract media into isolated storage and verify content and worker access. Never restore over a live or migrated database, and never issue `pg_restore --clean` against production. CI rehearsal uses disposable fixtures and is not a substitute for restoring actual off-host backups.
 
 ## Readiness gate
 

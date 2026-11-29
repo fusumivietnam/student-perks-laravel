@@ -320,8 +320,23 @@ jobs:
           test "$(docker inspect --format '{{.HostConfig.Memory}}' "$("${compose[@]}" ps -q app)")" = 805306368
           test "$(docker inspect --format '{{(index (index .HostConfig.PortBindings "80/tcp") 0).HostIp}}' "$("${compose[@]}" ps -q web)")" = 127.0.0.1
           curl --fail --silent --show-error --retry 12 --retry-delay 2 --retry-all-errors -H 'Host: student.example.test' http://127.0.0.1:18081/up
+          # Exercise a real data-bearing dump and restore as the restricted owner.
+          # CI-only database and media; never target existing preview or production.
+          "${compose[@]}" exec -T db sh -c 'PGPASSWORD="$APP_DB_PASSWORD" psql -h 127.0.0.1 -U "$APP_DB_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -c "CREATE TABLE recovery_probe (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, payload text NOT NULL)" -c "INSERT INTO recovery_probe (payload) VALUES ('\''restore-proof'\'')"'
           "${compose[@]}" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > /tmp/student-perks-hardening-ci.dump
           test -s /tmp/student-perks-hardening-ci.dump
+          sha256sum /tmp/student-perks-hardening-ci.dump
+          "${compose[@]}" exec -T db sh -c 'createdb -U "$POSTGRES_USER" restricted_restore_ci'
+          "${compose[@]}" exec -T db sh -c 'psql -U "$POSTGRES_USER" -d restricted_restore_ci -v ON_ERROR_STOP=1 -c "GRANT CONNECT ON DATABASE restricted_restore_ci TO \"$APP_DB_USER\"" -c "GRANT USAGE, CREATE ON SCHEMA public TO \"$APP_DB_USER\""'
+          "${compose[@]}" exec -T db sh -c 'pg_restore --exit-on-error --no-owner --no-privileges --role="$APP_DB_USER" -U "$POSTGRES_USER" -d restricted_restore_ci' < /tmp/student-perks-hardening-ci.dump
+          "${compose[@]}" exec -T db sh -c 'PGPASSWORD="$APP_DB_PASSWORD" psql -h 127.0.0.1 -U "$APP_DB_USER" -d restricted_restore_ci -Atqc "SELECT payload FROM recovery_probe"' | grep -Fx restore-proof
+          "${compose[@]}" exec -T db sh -c 'PGPASSWORD="$APP_DB_PASSWORD" psql -h 127.0.0.1 -U "$APP_DB_USER" -d restricted_restore_ci -Atqc "SELECT count(*) FROM pg_tables WHERE schemaname='\''public'\'' AND tableowner<>current_user"' | grep -Fx 0
+          "${compose[@]}" exec -T db sh -c 'PGPASSWORD="$APP_DB_PASSWORD" psql -h 127.0.0.1 -U "$APP_DB_USER" -d restricted_restore_ci -v ON_ERROR_STOP=1 -c "ALTER TABLE recovery_probe ADD COLUMN checked boolean" -c "INSERT INTO recovery_probe (payload,checked) VALUES ('\''after-restore'\'',true)"'
+          "${compose[@]}" exec -T -e DB_DATABASE=restricted_restore_ci app php artisan migrate --force
+          "${compose[@]}" exec -T -u www-data app sh -c 'mkdir -p storage/app/public/brands && printf restore-proof > storage/app/public/brands/recovery-ci.txt'
+          "${compose[@]}" exec -T app tar -czf - -C /var/www/html/storage app/public > /tmp/student-perks-hardening-ci-media.tar.gz
+          "${compose[@]}" exec -T app sh -c 'mkdir -p /tmp/recovery-ci && tar -xzf - -C /tmp/recovery-ci && cmp storage/app/public/brands/recovery-ci.txt /tmp/recovery-ci/app/public/brands/recovery-ci.txt' < /tmp/student-perks-hardening-ci-media.tar.gz
+          echo "PASS: restricted-role database restore, table ownership, writes, migrations and media archive recovery."
 
       - name: Upload browser acceptance evidence
         if: always()
