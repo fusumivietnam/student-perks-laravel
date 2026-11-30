@@ -12,7 +12,7 @@
     <meta property="og:title" content="{{ $__env->yieldContent('title', 'Student Access Hub') }}">
     <meta property="og:description" content="{{ $__env->yieldContent('description', 'Find student offers and learning guides.') }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <title>{{ $__env->yieldContent('title', 'Student Perks Hub') }} · Student Access Hub</title>
+    <title>{{ $__env->yieldContent('title', 'Student Access Hub') }} · Student Access Hub</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">

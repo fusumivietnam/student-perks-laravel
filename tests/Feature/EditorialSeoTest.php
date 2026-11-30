@@ -25,7 +25,7 @@ class EditorialSeoTest extends TestCase
             ->assertSee('<meta property="og:site_name" content="Student Access Hub">', false)
             ->assertSee('<link rel="icon" type="image/svg+xml" href="'.asset('favicon.svg').'">', false)
             ->assertSee('<title>Student deals and education benefits · Student Access Hub</title>', false)
-            ->assertDontSee('Student Perks Hub');
+            ->assertDontSee('Student Perks Hub')
             ->assertSee('Student Access Hub is an independent information directory.')
             ->assertDontSee('from official partners');
     }
