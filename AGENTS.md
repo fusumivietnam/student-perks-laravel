@@ -1,10 +1,10 @@
-# Student Perks Hub — execution rules for AI coding agents
+# Student Access Hub — execution rules for AI coding agents
 
 Read this file before making ANY code or infrastructure change. **GitHub is the source of truth for implementation and status; owner instructions define approved scope and permissions.** First read `docs/SOURCE_OF_TRUTH.md`. GitHub Projects V2 is the intended central roadmap/board (see `docs/GITHUB_PROJECT.md`); GitHub Issues/PRs are canonical work items. No manual or custom-generated Markdown roadmap. Until the Project is connected, use GitHub Issues as the live task list. `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, and `docs/DELIVERY.md` define scope and engineering rules. Code and tests merged to `main` establish implementation truth.
 
 ## Mission
 
-Ship a fast, SEO-friendly, maintainable PUBLIC directory of student/education offers. Visitors read terms and click through to partner sites. Partners handle verification, payment and redemption.
+Ship Student Access Hub: a fast, SEO-friendly, maintainable PUBLIC directory of student benefits, education offers and resources. Visitors read terms and click through to partner sites. Partners handle verification, payment and redemption.
 
 ## Non-negotiable scope
 
