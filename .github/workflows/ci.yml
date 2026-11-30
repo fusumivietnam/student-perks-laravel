@@ -375,3 +375,35 @@ jobs:
             echo '- Browser acceptance evidence: see run artifacts when generated.'
             echo '- Production and human acceptance are separate gates.'
           } >> "$GITHUB_STEP_SUMMARY"
+  commit-refreshed-lock:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.ref == 'fix/filament-security-advisories' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    needs: app
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: composer-lock-refresh-${{ github.run_id }}
+          path: .lock-refresh
+      - name: Commit refreshed Composer lock when changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .lock-refresh/composer.lock composer.lock
+          if git diff --quiet -- composer.lock; then
+            echo 'Composer lock is already current.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add composer.lock
+          git commit -m 'chore: refresh Composer lock for patched dependencies'
+          git push origin "HEAD:$GITHUB_HEAD_REF"
