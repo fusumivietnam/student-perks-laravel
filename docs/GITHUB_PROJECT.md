@@ -8,7 +8,7 @@ Current state (2026-11-25): Owner screenshots confirm five Status options (Backl
 
 Project URL: **https://github.com/users/fusumivietnam/projects/5** (GraphQL-access verified; six Issues imported)
 
-Owner: `fusumivietnam`; Project name displayed in owner screenshots: `Student Perks Hub - Laravel`; repository: `fusumivietnam/student-perks-laravel`.
+Owner: `fusumivietnam`; Project name displayed in owner screenshots: `Student Access Hub - Laravel`; repository: `fusumivietnam/student-perks-laravel`.
 
 ## Initial setup in GitHub UI
 
