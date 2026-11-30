@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Student Perks Hub')
+            ->brandName('Student Access Hub')
             ->colors([
                 'primary' => Color::Indigo,
             ])
