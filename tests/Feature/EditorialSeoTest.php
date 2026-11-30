@@ -21,7 +21,7 @@ class EditorialSeoTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Discover student discounts, free plans and education offers from independent providers.')
+            ->assertSee('Discover student benefits, education offers and useful resources from independent providers.')
             ->assertSee('<meta property="og:site_name" content="Student Access Hub">', false)
             ->assertSee('<link rel="icon" type="image/svg+xml" href="'.asset('favicon.svg').'">', false)
             ->assertSee('<title>Student deals and education benefits · Student Access Hub</title>', false)
