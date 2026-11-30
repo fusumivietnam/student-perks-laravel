@@ -72,7 +72,7 @@ jobs:
           restore-keys: |
             composer-${{ runner.os }}-
       - name: Resolve patched Filament dependencies (temporary lock refresh)
-        run: composer update 'filament/*' --with-all-dependencies --no-interaction --prefer-dist
+        run: composer update 'filament/*' laravel/framework --with-all-dependencies --no-interaction --prefer-dist
       - name: Upload refreshed Composer lock for review
         uses: actions/upload-artifact@v7
         with:
