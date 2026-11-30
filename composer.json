@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "laravel/laravel",
     "type": "project",
-    "description": "Student Perks Hub — independent education benefits directory.",
+    "description": "Student Access Hub — independent student benefits and resources directory.",
     "keywords": ["laravel", "framework"],
     "license": "proprietary",
     "require": {
