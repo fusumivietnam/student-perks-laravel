@@ -338,6 +338,50 @@ jobs:
           "${compose[@]}" exec -T app sh -c 'mkdir -p /tmp/recovery-ci && tar -xzf - -C /tmp/recovery-ci && cmp storage/app/public/brands/recovery-ci.txt /tmp/recovery-ci/app/public/brands/recovery-ci.txt' < /tmp/student-perks-hardening-ci-media.tar.gz
           echo "PASS: restricted-role database restore, table ownership, writes, migrations and media archive recovery."
 
+      - name: Package native release from tested image
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision="$(git rev-parse HEAD)"
+          stage="$(mktemp -d)"
+          container="$(docker create student-perks:ci)"
+          trap 'docker rm -f "$container" >/dev/null; rm -rf "$stage"' EXIT
+          # Use tracked runtime source only; do not copy the runner workspace.
+          git archive "$revision" app artisan bootstrap config database public resources routes storage composer.json composer.lock .env.production.example | tar -xf - -C "$stage"
+          docker cp "$container:/var/www/html/vendor" "$stage/vendor"
+          docker cp "$container:/opt/app-public/." "$stage/public/"
+          test -f "$stage/vendor/autoload.php"
+          test -f "$stage/public/build/manifest.json"
+          test -d "$stage/public/css/filament"
+          test -d "$stage/public/js/filament"
+          test ! -e "$stage/.env"
+          test ! -e "$stage/public/hot"
+          test ! -L "$stage/public/storage"
+          test -z "$(find "$stage/storage" -type f ! -name .gitignore -print)"
+          test -z "$(find "$stage/bootstrap/cache" -type f ! -name .gitignore -print)"
+          cmp composer.lock "$stage/composer.lock"
+          test ! -d "$stage/vendor/phpunit/phpunit"
+          composer --working-dir="$stage" check-platform-reqs --no-dev
+          mkdir -p "$RUNNER_TEMP/native-release"
+          printf '%s\n' "$revision" > "$stage/REVISION"
+          archive="student-access-hub-$revision.tar.gz"
+          tar -czf "$RUNNER_TEMP/native-release/$archive" -C "$stage" .
+          cd "$RUNNER_TEMP/native-release"
+          sha256sum "$archive" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tar -tzf "$archive" > "$RUNNER_TEMP/native-release-members.txt"
+          grep -Fx './public/build/manifest.json' "$RUNNER_TEMP/native-release-members.txt"
+          grep -Fx './vendor/autoload.php' "$RUNNER_TEMP/native-release-members.txt"
+
+      - name: Upload native release package
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-release-${{ github.sha }}
+          path: ${{ runner.temp }}/native-release/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload browser acceptance evidence
         if: always()
         uses: actions/upload-artifact@v7
