@@ -3,18 +3,8 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - '.github/ISSUE_TEMPLATE/**'
-      - '.github/project-setup-trigger.txt'
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - '.github/ISSUE_TEMPLATE/**'
-      - '.github/project-setup-trigger.txt'
 
 permissions:
   contents: read
@@ -24,7 +14,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  app:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      runtime: ${{ steps.scope.outputs.runtime }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Determine whether full CI is required
+        id: scope
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          runtime=true
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$PUSH_BASE" ;;
+            *) base='' ;;
+          esac
+          # Only explicitly non-runtime paths may skip the full gate.
+          # Missing history, unknown events and diff errors default to full CI.
+          if [[ "$base" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            if git diff --quiet --no-ext-diff --no-renames "$base" HEAD -- . \
+              ':(exclude)docs/**' ':(exclude)README.md' ':(exclude)AGENTS.md' \
+              ':(exclude).github/ISSUE_TEMPLATE/**' ':(exclude).github/project-setup-trigger.txt'; then
+              runtime=false
+            fi
+          fi
+          echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
+          echo "Full runtime CI required: $runtime"
+
+  runtime:
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     services:
@@ -411,3 +440,26 @@ jobs:
             echo '- Browser acceptance evidence: see run artifacts when generated.'
             echo '- Production and human acceptance are separate gates.'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Stable, required check name used by Main Branch Protection.
+  # Never let a failed or cancelled dependency become a successful skipped check.
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [changes, runtime]
+    if: ${{ always() }}
+    steps:
+      - name: Enforce CI result
+        shell: bash
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          RUNTIME_REQUIRED: ${{ needs.changes.outputs.runtime }}
+          RUNTIME_RESULT: ${{ needs.runtime.result }}
+        run: |
+          set -euo pipefail
+          test "$CHANGES_RESULT" = success
+          case "$RUNTIME_REQUIRED:$RUNTIME_RESULT" in
+            true:success) echo 'Full runtime CI passed.' ;;
+            false:skipped) echo 'Documentation-only changes; runtime CI not required.' ;;
+            *) echo 'Required CI result missing or unsuccessful.' >&2; exit 1 ;;
+          esac
