@@ -28,6 +28,14 @@ Publish only after admin review; hide drafts and disabled items. A visible offer
 
 CRUD and publish/unpublish for offers, brands, categories, articles and pages; image upload and previews; clear validation; basic dashboard (published/draft/expired counts); admin login and authorization. Avoid building a custom dashboard framework.
 
+## Pre-launch configuration completeness (owner-requested scope)
+
+Provide an admin-editable, validated settings surface for site identity, logo/favicon and default sharing image, homepage/footer editorial copy, default SEO metadata, public indexing mode, bounded crawler policies and webmaster verification tokens. Preserve per-record SEO overrides and extend brand/category metadata where useful. Settings changes must take effect without a source deployment; infrastructure controls and secrets remain outside the CMS. Keep existing GA4 consent and privacy gates. No arbitrary script injection, unrestricted robots directives or automated offer scraping.
+
+Public UI must reuse semantic design tokens and components, keep responsive/keyboard behavior, render meaningful fallbacks and avoid repeated hard-coded branding. Maintain consistent offer type values without losing existing data. Preserve the binding 90-day partner review rule, publication rules and private preview protections. Expose existing launch-readiness checks in admin only if the same rules are reused; do not create a second launch gate.
+
+These are acceptance requirements for upcoming work, not claims of current implementation. Track implementation and evidence in Issue #4 and linked PRs.
+
 ## Launch acceptance
 
 Content-driven homepage and core browse/search/detail routes; responsive navigation/footer; pagination and accessible controls; good meta titles/descriptions, OG tags, sitemap and robots; privacy/terms/contact; links to partner; meaningful empty/404 states; admin can publish without code changes; tests and VPS deploy verified.

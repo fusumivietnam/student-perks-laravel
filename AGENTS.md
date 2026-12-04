@@ -34,6 +34,14 @@ Ship Student Access Hub: a fast, SEO-friendly, maintainable PUBLIC directory of 
 - No overengineering, speculative abstraction, new package or CI workflow without reason.
 - Follow official project conventions; enforce tests and formatting on changed code.
 
+## Configuration and presentation rules (mandatory)
+
+- Avoid duplicated business constants, branding, editorial copy and SEO defaults. Use validated typed CMS settings for owner-editable values, Laravel config for deployment values, and environment variables for secrets. Defaults may be defined once; do not make every constant editable.
+- Centralize semantic Tailwind tokens and reuse existing Blade/Filament components where markup or behavior is repeated. Preserve keyboard access, contrast, responsive behavior and existing public URLs. Do not build an arbitrary page builder or custom admin framework.
+- Settings must have server-side validation, admin authorization, predictable defaults, safe media paths and regression tests. Never permit arbitrary executable HTML/JS/CSS or relax draft privacy, authorization, required legal content or partner review rules via settings.
+- Indexing settings must not override private preview, search/filter and pagination exclusions. Distinguish inbound crawler policies from outbound HTTP checks. No automated scraping or outbound crawler without separate scope and SSRF/security review.
+- Keep UI copy separate from editable editorial content; use localization files when justified, not database settings for every button label. Maintain UTC and stable identifiers unless a specific requirement justifies change.
+
 ## Completion criteria
 
 For a feature: migration/model, admin editing, public display (where relevant), authorization/input validation, responsive UX, tests, SEO/redirect safety as applicable. Update the GitHub Issue/PR with verified facts and Project status when available. No Markdown roadmap updates or estimated percentages. No claim of 'done' without passing checks.

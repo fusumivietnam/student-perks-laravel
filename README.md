@@ -16,7 +16,7 @@ Student Access Hub is a personal, independently maintained application, not an o
 | Containers | Docker Compose, shared Nginx and PHP-FPM Docker runtime |
 | Assets | Tailwind + Vite |
 | Media / cache | Local filesystem / Laravel file cache |
-| Hosting | Docker VPS with TLS proxy; portable native PHP-FPM hosting |
+| Hosting | Native FASTPANEL / PHP-FPM on the current VPS; Docker VPS with TLS proxy also supported |
 | Optional later | Redis, object storage, managed PostgreSQL, queue workers |
 
 **No SQLite, MySQL, Supabase, Vercel, TinyFish or student verification services required.**
@@ -40,7 +40,13 @@ docker compose -f compose.yaml -f compose.dev.yaml exec app php artisan migrate 
 
 Then open http://localhost:8080. All application PHP runs in Docker; installing PHP/PostgreSQL directly on your host is unnecessary.
 
-For production use `docker compose up -d --build` with a distinct production `.env`, HTTPS reverse proxy and preserved Docker volumes. Complete the [M4 production release checklist](docs/PRODUCTION.md) before exposing the service. See [Docker guide](docs/DOCKER.md) and [GitHub Project setup](docs/GITHUB_PROJECT.md).
+## Production deployment
+
+The current production deployment uses native FASTPANEL, PHP 8.5-FPM, Nginx and PostgreSQL. Follow the [native release guide](docs/NATIVE_DEPLOYMENT.md): verify the CI artifact, prepare a separate release, preserve the existing key and persistent storage, and switch the document root only after backup, rollback planning and owner approval.
+
+Docker production remains supported as an alternative. For a fresh Docker production installation use `docker compose -f compose.yaml -f compose.production.yaml` consistently, with a distinct production `.env`, HTTPS reverse proxy and persistent volumes. Follow the [production guide](docs/PRODUCTION.md); do not apply the production override to existing data expecting automatic role conversion.
+
+CI does not deploy production. See [Docker guide](docs/DOCKER.md) for development and container details.
 
 ## Filament CMS admin (M1)
 
@@ -56,6 +62,20 @@ Inside Tinker, promote **only** your intended admin email: `App\\Models\\User::w
 ## GitHub source of truth
 
 The GitHub repository is authoritative, not chat conversations. [SOT policy](docs/SOURCE_OF_TRUTH.md) defines precedence. Roadmap management belongs in **GitHub Projects V2**, with [GitHub Issues](https://github.com/fusumivietnam/student-perks-laravel/issues) and linked PRs as work items. See [Project configuration and integration status](docs/GITHUB_PROJECT.md). [Project #5](https://github.com/users/fusumivietnam/projects/5) is the registered central planning URL. Board configuration and Issue lifecycle evidence are documented in `docs/GITHUB_PROJECT.md`; direct connector access to Project fields and PR automation evidence remain limited.
+
+## Configuration and UI policy
+
+Editable business content and branding belong in validated CMS settings; deployment-specific values and secrets belong in Laravel configuration and `.env`; TLS and server controls belong in infrastructure. Centralize presentation tokens and reuse Blade/Filament components. Site-wide settings, indexing controls and expanded SEO configuration are the next approved pre-launch scope, not yet an implemented feature claim. See [product specification](docs/PRODUCT.md) and [architecture](docs/ARCHITECTURE.md).
+
+## Documentation
+
+| Topic | Reference |
+|---|---|
+| Product and acceptance | [Product](docs/PRODUCT.md), [Delivery](docs/DELIVERY.md) |
+| Architecture and dependencies | [Architecture](docs/ARCHITECTURE.md), [Stack references](docs/STACK_REFERENCES.md) |
+| Local preview | [Preview](docs/PREVIEW.md), [Docker](docs/DOCKER.md) |
+| Production and recovery | [Native deployment](docs/NATIVE_DEPLOYMENT.md), [Docker production](docs/PRODUCTION.md) |
+| Governance | [Agent rules](AGENTS.md), [Source of truth](docs/SOURCE_OF_TRUTH.md), [Project setup](docs/GITHUB_PROJECT.md) |
 
 ## Development policy
 

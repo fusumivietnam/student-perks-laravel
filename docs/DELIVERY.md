@@ -46,6 +46,10 @@ One meaningful vertical slice per PR; reduce repeated CI and branches. Commit lo
 
 No hardcoded demo data in production UI, no placeholder buttons, no broken links, no dashboard-only feature without public integration when necessary, no needless JS frameworks, no unreviewed open redirects, no student verification workflow.
 
+## Configuration and UI acceptance
+
+For settings/SEO/UI changes, test default and saved values, authorization and invalid input, escaping and media path constraints, public metadata/robots/sitemap consistency, protected route indexing, existing publication and partner-review behavior, and responsive/keyboard regressions. Verify settings survive release changes and backups. Do not claim production acceptance from CI alone. The owner-requested pre-launch configuration and UI gaps recorded in Issue #4 are a bounded exception to the current freeze; re-freeze after implementation, mandatory CI and candidate acceptance. Other speculative features remain deferred.
+
 ## Final acceptance and source freeze
 
 Once the MVP requirements are implemented, consolidate verified defects and launch blockers, complete the source audit, and record a candidate revision and CI evidence in Issue #4. Do not open speculative hardening or optional feature PRs merely to extend development. After the candidate is frozen, change source only for verified defects, security, data integrity or launch blockers; revalidate any changed candidate. Keep manual real-device UAT, editorial approval and actual production verification separate. An unavailable environment or tool is an explicit unverified gate, not a pass. Do not rebuild preview after each PR; synchronize at a meaningful acceptance checkpoint. Production deployment, paid services, destructive operations and architecture changes require owner approval.

@@ -16,15 +16,15 @@ For a fresh production database, restore approved content with ownership assigne
 
 1. Install supported Docker Engine with Compose plugin and provision persistent disk for Docker volumes.
 2. For a fresh installation using the production override, copy `.env.production.example` to an untracked `.env`. Set `APP_URL=https://your-domain`, strong unique `DB_PASSWORD` and distinct `POSTGRES_ADMIN_PASSWORD`, and a random Laravel APP_KEY, generated with `printf 'base64:%s\n' "$(openssl rand -base64 32)"`. Never rotate an existing APP_KEY casually: this invalidates encrypted sessions/data.
-3. Keep `LOG_LEVEL=warning` in the production `.env`; Docker Compose forwards it to the Laravel `stderr` logger. Use `docker compose exec -T app php artisan config:show logging.channels.stderr` to verify the effective runtime level; do not mistake the host `.env` value for container configuration. Configure and test HTTPS certificates in the VPS reverse proxy before exposing public DNS. Forward a validated public `Host`, `X-Forwarded-Proto: https` and, when appropriate, `X-Forwarded-Port: 443`. Keep `SESSION_SECURE_COOKIE=true` in the production `.env` so login/session cookies are never sent over plain HTTP; local preview retains its HTTP-compatible default. Set `TRUSTED_PROXIES` to the actual proxy IP/CIDR addresses visible to Laravel (comma-separated) only after confirming the network topology. Empty means forwarded headers are ignored. Never use `*` or client address ranges. Set `TRUSTED_HOSTS` to the approved public hostname(s), comma-separated and without scheme/port (for example `example.com,www.example.com`); this enables Laravel exact-host rejection independently of the edge proxy. Configure the TLS reverse proxy to reject unknown hosts too. Edge proxy must overwrite untrusted inbound forwarded headers. Laravel trusts the forwarded protocol/port but not forwarded Host or IP. Verify HTTPS navigation, CSS/JS, sitemap, Filament `/admin` redirects and cookies on the final domain.
-4. Confirm `docker compose config --quiet`, then `docker compose up -d --build`.
-5. Run migrations intentionally: `docker compose exec -T app php artisan migrate --force`. Create admin with Filament CLI and set `is_admin=true` **only for the intended account**, as described in README. Never seed default production credentials.
+3. Keep `LOG_LEVEL=warning` in the production `.env`; Docker Compose forwards it to the Laravel `stderr` logger. Use `docker compose -f compose.yaml -f compose.production.yaml exec -T app php artisan config:show logging.channels.stderr` to verify the effective runtime level; do not mistake the host `.env` value for container configuration. Configure and test HTTPS certificates in the VPS reverse proxy before exposing public DNS. Forward a validated public `Host`, `X-Forwarded-Proto: https` and, when appropriate, `X-Forwarded-Port: 443`. Keep `SESSION_SECURE_COOKIE=true` in the production `.env` so login/session cookies are never sent over plain HTTP; local preview retains its HTTP-compatible default. Set `TRUSTED_PROXIES` to the actual proxy IP/CIDR addresses visible to Laravel (comma-separated) only after confirming the network topology. Empty means forwarded headers are ignored. Never use `*` or client address ranges. Set `TRUSTED_HOSTS` to the approved public hostname(s), comma-separated and without scheme/port (for example `example.com,www.example.com`); this enables Laravel exact-host rejection independently of the edge proxy. Configure the TLS reverse proxy to reject unknown hosts too. Edge proxy must overwrite untrusted inbound forwarded headers. Laravel trusts the forwarded protocol/port but not forwarded Host or IP. Verify HTTPS navigation, CSS/JS, sitemap, Filament `/admin` redirects and cookies on the final domain.
+4. Confirm `docker compose -f compose.yaml -f compose.production.yaml config --quiet`, then `docker compose -f compose.yaml -f compose.production.yaml up -d --build`.
+5. Run migrations intentionally: `docker compose -f compose.yaml -f compose.production.yaml exec -T app php artisan migrate --force`. Create admin with Filament CLI and set `is_admin=true` **only for the intended account**, as described in README. Never seed default production credentials.
 6. Populate reviewed Brands/Categories/Offers and legal Pages (privacy, terms, contact, about, disclaimer) in Filament before launch. Test their public routes, outbound HTTPS links, robots and sitemap.
 7. Smoke-check `/up`, `/`, `/offers`, `/articles`, `/admin/login` and media URLs over the final HTTPS domain. Test desktop/mobile and keyboard access manually; CI HTTP checks alone do not verify visual accessibility.
 
 ## Read-only content readiness audit
 
-Once editorial content is populated, run `docker compose exec -T app php artisan launch:check` on a preview/staging environment with the intended content database. This command **only reads CMS tables**, does not send network requests and does not mutate records.
+Once editorial content is populated, run `docker compose -f compose.yaml -f compose.production.yaml exec -T app php artisan launch:check` on a preview/staging environment with the intended content database. This command **only reads CMS tables**, does not send network requests and does not mutate records.
 
 - **BLOCK / nonzero exit**: a missing/unpublished **or empty** About, Privacy, Terms, Contact or Disclaimer page; no currently visible offers; visible offers missing title/summary/description or eligibility/redemption steps; published brands, categories, current offers, articles or pages with legacy URL-unsafe slugs; visible partner links not manually reviewed in the past 90 days; invalid or non-HTTPS visible partner URLs
 - **WARN**: there are no published guides (optional for initial launch)
@@ -32,7 +32,7 @@ Once editorial content is populated, run `docker compose exec -T app php artisan
 
 Before launch, a human still must review the actual legal copy, offer claims and outbound partner destinations; audit timestamps only represent prior human confirmation. Separately verify responsive/keyboard browser behavior, real media uploads, final HTTPS/TLS/DNS, an out-of-host backup and isolated restore rehearsal. Do not add `launch:check` as an unconditional CI gate against CI's intentionally empty seeded database.
 
-For a read-only image-reference inventory, use `docker compose exec -T app php artisan media:audit`. Inspect missing/invalid references; unreferenced files are candidates only, not deletion instructions. See [media lifecycle](ARCHITECTURE.md#cms-media-lifecycle). This report does not replace upload or restore verification.
+For a read-only image-reference inventory, use `docker compose -f compose.yaml -f compose.production.yaml exec -T app php artisan media:audit`. Inspect missing/invalid references; unreferenced files are candidates only, not deletion instructions. See [media lifecycle](ARCHITECTURE.md#cms-media-lifecycle). This report does not replace upload or restore verification.
 
 ## Safe repeatable release
 
@@ -40,9 +40,9 @@ Before any migration or application image replacement, make a **verified recover
 
 ```bash
 # Execute on the VPS from project directory; treat outputs as sensitive.
-docker compose exec -T db sh -c 'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > student-perks-predeploy.dump
+docker compose -f compose.yaml -f compose.production.yaml exec -T db sh -c 'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > student-perks-predeploy.dump
 # Back up the persistent uploaded media (do not delete or reset the Docker volume).
-docker compose run --rm --no-deps --entrypoint tar app -czf - -C /var/www/html/storage app/public > student-perks-media.tar.gz
+docker compose -f compose.yaml -f compose.production.yaml run --rm --no-deps --entrypoint tar app -czf - -C /var/www/html/storage app/public > student-perks-media.tar.gz
 ```
 
 Verify both files are nonempty and copy to secure off-host storage. A dump file on the VPS alone is **not** a disaster recovery backup. Restrict access and retention for both files.
@@ -50,9 +50,9 @@ Verify both files are nonempty and copy to secure off-host storage. A dump file 
 After approval and backup, update image and services, migrate and smoke:
 
 ```bash
-docker compose build app
-docker compose up -d --no-build
-docker compose exec -T app php artisan migrate --force
+docker compose -f compose.yaml -f compose.production.yaml build app
+docker compose -f compose.yaml -f compose.production.yaml up -d --no-build
+docker compose -f compose.yaml -f compose.production.yaml exec -T app php artisan migrate --force
 curl -f https://your-domain/up
 ```
 
