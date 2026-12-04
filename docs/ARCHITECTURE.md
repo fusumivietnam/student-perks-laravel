@@ -20,6 +20,14 @@ HTTP: Nginx public-facing, PHP-FPM internal, public root `public/`, deny hidden 
 
 Deployment: build/test immutable application image, run migrations intentionally, restart services, smoke test. Keep PostgreSQL and uploads persistent. Do not publish 5432. Do not use `docker compose down -v` against real data.
 
+## Configuration and presentation boundaries
+
+For the owner-requested pre-launch configuration work, prefer a small typed settings record and native Filament page backed by PostgreSQL. Use a single source for defaults, validate writes, resolve values consistently per request, and add cache only if measurement justifies it. Preserve existing records during additive migrations; include settings and uploaded branding media in backup/restore and media audits. Do not introduce a generic key-value framework or dependency unless the concrete need justifies it.
+
+Runtime secrets, APP_URL, trusted hosts/proxies and deployment configuration stay in `.env` and Laravel config. TLS/HSTS and server policies stay in Nginx/FASTPANEL. Semantic Tailwind tokens and shared Blade components own presentation; CMS settings own editable branding/editorial values, not arbitrary CSS or scripts. Authorization, publication visibility and private indexing protection are code invariants. Existing analytics consent is mandatory when enabled.
+
+The current VPS uses the native FASTPANEL release path described in [native deployment](NATIVE_DEPLOYMENT.md); Docker remains the development/CI runtime and an alternative production deployment. New features must remain portable across both.
+
 ## CMS media lifecycle
 
 For a read-only inventory, run `docker compose exec -T app php artisan media:audit`. It counts CMS references (including drafts), invalid paths, missing files, shared paths, stored files/bytes and unreferenced candidates in public `brands/` and `articles/`. Optional null image fields are excluded. The command does not inspect file contents, prove backups, or authorize deletion; retained media or references outside CMS image fields may be intentional. Run during a quiet editorial window for a consistent operational snapshot. It is informational, not an automatic launch gate or scheduled task.

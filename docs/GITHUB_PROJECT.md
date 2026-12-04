@@ -18,7 +18,11 @@ Owner: `fusumivietnam`; Project name displayed in owner screenshots: `Student Ac
 4. Use the existing **Status** (Backlog, Ready, In Progress, In Review, Done), the custom **Priority** (P0, P1, P2), and GitHub's **built-in Milestone** field. The five M0–M4 roadmap issues are identified by issue title and canonical issue number; do not create a second custom Milestone field. The owner explicitly chose not to require dates.
 5. Views verified by owner screenshots: **All Items** (unfiltered table), **Board** (columns by Status), **Backlog** (table filter `-status:Done`, sorted Priority), and **Roadmap** (timeline layout with Dates: None). Owner may optionally rename/convert Roadmap into a **Milestones** table for M0–M4; a date field is **not** a prerequisite for governance acceptance.
 6. Native workflows enabled in owner screenshots: auto-add matching repository issues/PRs (`is:issue,pr`), new items → Backlog, item closed → Done, PR linked to issue → In Progress, PR merged → Done, and auto-add sub-issues. **Auto-close issue and bidirectional Sync with issue status are OFF** to avoid prematurely closing launch Issue #4. Live issue #104 verified the auto-add/status-change and closure/status-change events; check the PR workflows on the next real PR before marking them E2E verified.
-7. Project #5 remains the sole roadmap. Close Issue #6 only after reviewing the next legitimate PR's Project auto-add and merge→Done events, or explicitly documenting any unavailable evidence. Do not fabricate dates, create duplicate roadmaps, or open PRs solely for an artificial automation probe.
+7. Project #5 remains the sole roadmap. Governance Issue #6 is closed; verify PR auto-add and merge→Done on a legitimate PR when evidence is available. Closure does not establish independent PR workflow verification. Do not fabricate dates, create duplicate roadmaps, or open PRs solely for an artificial automation probe.
+
+## Pre-launch work organization
+
+Keep M4 / Issue #4 open until actual launch acceptance. Track the bounded configuration/UI/SEO work through linked issues or PRs, not a new project or manual roadmap. Use the existing priority and status fields; keep dates optional. A Milestones table grouped by the built-in Milestone field is preferred over an undated timeline if the owner changes the Roadmap view. Keep auto-close and bidirectional issue status sync disabled; merging a PR must not close the launch gate. Verify Project settings in the GitHub UI because connector access is limited.
 
 ## Acceptance and status semantics
 
