@@ -89,7 +89,7 @@
             @else
                 <p role="status" class="mt-6 rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-950">Partner destination is awaiting editorial review. The link will be available after editorial review.</p>
             @endif
-            <p class="mt-4 text-sm leading-relaxed text-slate-600">You'll leave Student Perks Hub. The provider determines eligibility and handles redemption. Terms and availability may change.</p>
+            <p class="mt-4 text-sm leading-relaxed text-slate-600">You'll leave {{ \App\Models\SiteSetting::current()->site_name }}. The provider determines eligibility and handles redemption. Terms and availability may change.</p>
             <a href="{{ route('offers.index') }}" class="mt-5 inline-flex min-h-11 items-center rounded-md text-sm font-bold text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-700">← Browse more offers</a>
         </aside>
         <div class="min-w-0 lg:col-start-1 lg:row-start-2">

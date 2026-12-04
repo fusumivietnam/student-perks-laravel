@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Student Access Hub')
+            ->brandName(fn (): string => \App\Models\SiteSetting::current()->site_name)
             ->colors([
                 'primary' => Color::Indigo,
             ])

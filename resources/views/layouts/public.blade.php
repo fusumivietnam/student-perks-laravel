@@ -1,18 +1,19 @@
+@php($site = \App\Models\SiteSetting::current())
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ $__env->yieldContent('description', 'Discover student benefits, education offers and useful resources from independent providers.') }}">
+    <meta name="description" content="{{ $__env->yieldContent('description', $site->seo_description) }}">
     <meta name="robots" content="{{ request()->has('page') && request()->routeIs('offers.index', 'search', 'brands.index', 'brands.show', 'categories.show', 'articles.index') ? 'noindex,follow' : $__env->yieldContent('robots', 'index,follow') }}">
     <link rel="canonical" href="{{ url()->current() }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <meta property="og:site_name" content="{{ config('app.name', 'Student Access Hub') }}">
+    <meta property="og:site_name" content="{{ $site->site_name }}">
     <meta property="og:type" content="{{ $__env->yieldContent('og_type', 'website') }}">
-    <meta property="og:title" content="{{ $__env->yieldContent('title', 'Student Access Hub') }}">
-    <meta property="og:description" content="{{ $__env->yieldContent('description', 'Find student offers and learning guides.') }}">
+    <meta property="og:title" content="{{ $__env->yieldContent('title', $site->site_name) }}">
+    <meta property="og:description" content="{{ $__env->yieldContent('description', $site->seo_description) }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <title>{{ $__env->yieldContent('title', 'Student Access Hub') }} · Student Access Hub</title>
+    <title>{{ $__env->yieldContent('title', $site->site_name) }} · {{ $site->site_name }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
@@ -20,8 +21,8 @@
     <header class="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-4">
             <a href="{{ route('home') }}" class="inline-flex min-h-11 w-fit items-center gap-3 rounded-lg font-extrabold tracking-tight text-indigo-800 focus-visible:outline-2 focus-visible:outline-indigo-700">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-700 text-sm font-black text-white" aria-hidden="true">SA</span>
-                <span>Student Access Hub</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-700 text-sm font-black text-white" aria-hidden="true">{{ $site->short_name }}</span>
+                <span>{{ $site->site_name }}</span>
             </a>
             <nav aria-label="Main navigation" class="grid min-w-0 grid-cols-2 gap-2 text-sm font-semibold text-slate-700 sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-5">
                 @foreach(['offers.index' => 'All offers', 'brands.index' => 'Brands', 'search' => 'Search', 'articles.index' => 'Guides'] as $destination => $label)
@@ -36,7 +37,7 @@
     <footer class="mt-16 border-t border-slate-200 bg-white">
         <div class="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-600 sm:px-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
-                <span class="text-base font-extrabold text-indigo-800">Student Access Hub</span>
+                <span class="text-base font-extrabold text-indigo-800">{{ $site->site_name }}</span>
                 <nav aria-label="Information and policies" class="flex flex-wrap gap-x-6 gap-y-2">
                     @foreach(config('launch-pages', []) as $slug => $template)
                         @if($footerPages->contains($slug))
@@ -45,7 +46,7 @@
                     @endforeach
                 </nav>
             </div>
-            <p class="mt-6 max-w-3xl leading-relaxed">Student Access Hub is an independent information directory. Providers determine eligibility, availability and redemption. Always verify terms on the provider website.</p>
+            <p class="mt-6 max-w-3xl leading-relaxed">{{ $site->footer_description }}</p>
         </div>
         @include('partials.analytics-consent')
     </footer>
