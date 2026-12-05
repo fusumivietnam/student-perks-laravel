@@ -6,6 +6,7 @@ use App\Models\SiteSetting;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
@@ -29,7 +30,7 @@ class SiteSettings extends Page
     {
         abort_unless(static::canAccess(), 403);
 
-        $this->form->fill(SiteSetting::current()->only(['site_name', 'short_name', 'hero_eyebrow', 'hero_title', 'hero_description', 'hero_cta', 'seo_title', 'seo_description', 'footer_description']));
+        $this->form->fill(SiteSetting::current()->only(['site_name', 'short_name', 'hero_eyebrow', 'hero_title', 'hero_description', 'hero_cta', 'seo_title', 'seo_description', 'footer_description', 'indexing_enabled', 'block_ai_training', 'google_verification', 'bing_verification']));
     }
 
     public function form(Schema $schema): Schema
@@ -52,6 +53,26 @@ class SiteSettings extends Page
                     ->schema([
                         TextInput::make('seo_title')->required()->maxLength(160),
                         Textarea::make('seo_description')->required()->maxLength(320),
+                    ]),
+                Section::make('Crawlers and indexing')
+                    ->schema([
+                        Toggle::make('indexing_enabled')
+                            ->label('Allow public search indexing')
+                            ->helperText('Disable before launch. Public pages remain accessible with noindex; private content remains protected.'),
+                        Toggle::make('block_ai_training')
+                            ->label('Request AI training crawler opt-out')
+                            ->helperText('Applies to selected named crawlers that respect robots.txt, not an access control.'),
+                    ]),
+                Section::make('Webmaster verification')
+                    ->schema([
+                        TextInput::make('google_verification')
+                            ->label('Google Search Console token')
+                            ->maxLength(255)
+                            ->rule('regex:/\A[A-Za-z0-9_-]+\z/D'),
+                        TextInput::make('bing_verification')
+                            ->label('Bing Webmaster token')
+                            ->maxLength(255)
+                            ->rule('regex:/\A[A-Za-z0-9_-]+\z/D'),
                     ]),
                 Section::make('Footer')
                     ->schema([

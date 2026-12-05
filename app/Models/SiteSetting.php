@@ -19,7 +19,19 @@ class SiteSetting extends Model
         'seo_title',
         'seo_description',
         'footer_description',
+        'indexing_enabled',
+        'block_ai_training',
+        'google_verification',
+        'bing_verification',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'indexing_enabled' => 'boolean',
+            'block_ai_training' => 'boolean',
+        ];
+    }
 
     public static function current(): self
     {

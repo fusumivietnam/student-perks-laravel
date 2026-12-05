@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'indexing_enabled' => true,
+    'block_ai_training' => false,
+    'google_verification' => null,
+    'bing_verification' => null,
     'short_name' => 'SA',
     'hero_eyebrow' => 'Education benefits, made easier',
     'hero_title' => 'Your student status deserves more.',
