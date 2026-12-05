@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\SiteSetting;
 use BackedEnum;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -30,7 +31,7 @@ class SiteSettings extends Page
     {
         abort_unless(static::canAccess(), 403);
 
-        $this->form->fill(SiteSetting::current()->only(['site_name', 'short_name', 'hero_eyebrow', 'hero_title', 'hero_description', 'hero_cta', 'seo_title', 'seo_description', 'footer_description', 'indexing_enabled', 'block_ai_training', 'google_verification', 'bing_verification']));
+        $this->form->fill(SiteSetting::current()->only(['site_name', 'short_name', 'hero_eyebrow', 'hero_title', 'hero_description', 'hero_cta', 'seo_title', 'seo_description', 'footer_description', 'indexing_enabled', 'block_ai_training', 'google_verification', 'bing_verification', 'logo_path', 'favicon_path', 'og_image_path']));
     }
 
     public function form(Schema $schema): Schema
@@ -41,6 +42,13 @@ class SiteSettings extends Page
                     ->schema([
                         TextInput::make('site_name')->required()->maxLength(100),
                         TextInput::make('short_name')->required()->maxLength(8),
+                    ]),
+                Section::make('Branding media')
+                    ->description('Optional JPEG, PNG or WebP images, up to 4 MB each. Missing images use the built-in fallback.')
+                    ->schema([
+                        $this->brandingUpload('logo_path', 'Website logo'),
+                        $this->brandingUpload('favicon_path', 'Favicon'),
+                        $this->brandingUpload('og_image_path', 'Default social sharing image'),
                     ]),
                 Section::make('Homepage')
                     ->schema([
@@ -80,6 +88,19 @@ class SiteSettings extends Page
                     ]),
             ])
             ->statePath('data');
+    }
+
+    private function brandingUpload(string $attribute, string $label): FileUpload
+    {
+        return FileUpload::make($attribute)
+            ->label($label)
+            ->preventFilePathTampering()
+            ->image()
+            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+            ->maxSize(4096)
+            ->imagePreviewHeight('120')
+            ->disk('public')
+            ->directory('branding');
     }
 
     public function save(): void

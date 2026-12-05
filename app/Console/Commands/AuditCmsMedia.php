@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Article;
 use App\Models\Brand;
+use App\Models\SiteSetting;
 use App\Support\PublicCmsImage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -30,6 +31,9 @@ class AuditCmsMedia extends Command
         foreach ([
             ['brands', Brand::query(), 'logo_path'],
             ['articles', Article::query(), 'cover_path'],
+            ['branding', SiteSetting::query(), 'logo_path'],
+            ['branding', SiteSetting::query(), 'favicon_path'],
+            ['branding', SiteSetting::query(), 'og_image_path'],
         ] as [$directory, $query, $attribute]) {
             foreach ($query->whereNotNull($attribute)->select(['id', $attribute])->lazyById() as $record) {
                 $path = $record->{$attribute};
@@ -57,7 +61,7 @@ class AuditCmsMedia extends Command
             }
         }
 
-        foreach (['brands', 'articles'] as $directory) {
+        foreach (['brands', 'articles', 'branding'] as $directory) {
             foreach ($disk->allFiles($directory) as $path) {
                 $files++;
                 $bytes += $disk->size($path);
@@ -79,7 +83,7 @@ class AuditCmsMedia extends Command
             ['Stored bytes', $bytes],
         ]);
 
-        $this->line('Includes drafts and published records. Scope: public disk brands/ and articles/.');
+        $this->line('Includes drafts and published records. Scope: public disk brands/, articles/ and branding/.');
         $this->warn('Unreferenced files may be retained intentionally. No files or records were changed.');
 
         return self::SUCCESS;

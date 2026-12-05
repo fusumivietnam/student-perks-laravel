@@ -30,6 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName(fn (): string => SiteSetting::current()->site_name)
+            ->brandLogo(fn (): ?string => SiteSetting::current()->brandingImageUrl('logo_path'))
             ->colors([
                 'primary' => Color::Indigo,
             ])
