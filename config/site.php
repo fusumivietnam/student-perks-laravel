@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'logo_path' => null,
+    'favicon_path' => null,
+    'og_image_path' => null,
     'indexing_enabled' => true,
     'block_ai_training' => false,
     'google_verification' => null,

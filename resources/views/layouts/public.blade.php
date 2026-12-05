@@ -15,7 +15,14 @@
         @endif
     @endif
     <link rel="canonical" href="{{ url()->current() }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    @if($site->brandingImageUrl('favicon_path'))
+        <link rel="icon" href="{{ $site->brandingImageUrl('favicon_path') }}">
+    @else
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    @endif
+    @if($site->brandingImageUrl('og_image_path'))
+        <meta property="og:image" content="{{ url($site->brandingImageUrl('og_image_path')) }}">
+    @endif
     <meta property="og:site_name" content="{{ $site->site_name }}">
     <meta property="og:type" content="{{ $__env->yieldContent('og_type', 'website') }}">
     <meta property="og:title" content="{{ $__env->yieldContent('title', $site->site_name) }}">
@@ -28,9 +35,9 @@
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3 focus:text-indigo-800 focus:shadow-lg">Skip to content</a>
     <header class="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-4">
-            <a href="{{ route('home') }}" class="inline-flex min-h-11 w-fit items-center gap-3 rounded-lg font-extrabold tracking-tight text-indigo-800 focus-visible:outline-2 focus-visible:outline-indigo-700">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-700 text-sm font-black text-white" aria-hidden="true">{{ $site->short_name }}</span>
-                <span>{{ $site->site_name }}</span>
+            <a href="{{ route('home') }}" class="inline-flex min-h-11 w-fit max-w-full items-center gap-3 rounded-lg font-extrabold tracking-tight text-indigo-800 focus-visible:outline-2 focus-visible:outline-indigo-700">
+                <x-site-brand-mark :site="$site" />
+                <span class="min-w-0 wrap-anywhere">{{ $site->site_name }}</span>
             </a>
             <nav aria-label="Main navigation" class="grid min-w-0 grid-cols-2 gap-2 text-sm font-semibold text-slate-700 sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-5">
                 @foreach(['offers.index' => 'All offers', 'brands.index' => 'Brands', 'search' => 'Search', 'articles.index' => 'Guides'] as $destination => $label)

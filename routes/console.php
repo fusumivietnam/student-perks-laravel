@@ -5,6 +5,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Page;
+use App\Models\SiteSetting;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 
@@ -54,7 +55,7 @@ Artisan::command('launch:check', function (): int {
     $blockers = 0;
     $warnings = 0;
 
-    $this->info('Student Perks Hub — content readiness (read-only)');
+    $this->info(SiteSetting::current()->site_name.' — content readiness (read-only)');
 
     foreach (array_keys(config('launch-pages', [])) as $slug) {
         $page = Page::published()->where('slug', $slug)->first(['slug', 'body']);
