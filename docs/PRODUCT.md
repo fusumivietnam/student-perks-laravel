@@ -36,6 +36,8 @@ Public UI must reuse semantic design tokens and components, keep responsive/keyb
 
 These are acceptance requirements for upcoming work, not claims of current implementation. Track implementation and evidence in Issue #4 and linked PRs.
 
+The discovery settings preserve existing public indexing by default for backward compatibility. An administrator must explicitly disable indexing during pre-launch preparation and re-enable it only after approval. Disabled indexing leaves public HTML crawlable with noindex and hides sitemap discovery and the sitemap endpoint. Robots exclusions are not authorization; named AI crawler opt-outs are advisory and limited in scope. Webmaster verification accepts plain tokens only.
+
 ## Launch acceptance
 
 Content-driven homepage and core browse/search/detail routes; responsive navigation/footer; pagination and accessible controls; good meta titles/descriptions, OG tags, sitemap and robots; privacy/terms/contact; links to partner; meaningful empty/404 states; admin can publish without code changes; tests and VPS deploy verified.

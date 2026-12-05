@@ -5,7 +5,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $__env->yieldContent('description', $site->seo_description) }}">
-    <meta name="robots" content="{{ request()->has('page') && request()->routeIs('offers.index', 'search', 'brands.index', 'brands.show', 'categories.show', 'articles.index') ? 'noindex,follow' : $__env->yieldContent('robots', 'index,follow') }}">
+    <meta name="robots" content="{{ ($isPreview ?? false) ? 'noindex,nofollow,noarchive' : (!$site->indexing_enabled || (request()->has('page') && request()->routeIs('offers.index', 'search', 'brands.index', 'brands.show', 'categories.show', 'articles.index')) ? 'noindex,follow' : $__env->yieldContent('robots', 'index,follow')) }}">
+    @if(request()->routeIs('home'))
+        @if(filled($site->google_verification))
+            <meta name="google-site-verification" content="{{ $site->google_verification }}">
+        @endif
+        @if(filled($site->bing_verification))
+            <meta name="msvalidate.01" content="{{ $site->bing_verification }}">
+        @endif
+    @endif
     <link rel="canonical" href="{{ url()->current() }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <meta property="og:site_name" content="{{ $site->site_name }}">

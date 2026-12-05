@@ -7,6 +7,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Page;
+use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -81,18 +82,31 @@ class EditorialController extends Controller
 
     public function robots(): Response
     {
-        return response(implode("\n", [
+        $site = SiteSetting::current();
+        $directives = [
             'User-agent: *',
             'Allow: /',
             'Disallow: /admin',
             'Disallow: /editor/previews/',
-            'Sitemap: '.route('sitemap'),
-            '',
-        ]), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        ];
+
+        if ($site->block_ai_training) {
+            foreach (['GPTBot', 'ClaudeBot', 'Google-Extended'] as $crawler) {
+                array_push($directives, '', 'User-agent: '.$crawler, 'Disallow: /');
+            }
+        }
+
+        if ($site->indexing_enabled) {
+            array_push($directives, '', 'Sitemap: '.route('sitemap'));
+        }
+
+        return response(implode("\n", $directives)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     public function sitemap(): Response
     {
+        abort_unless(SiteSetting::current()->indexing_enabled, 404);
+
         $locations = collect([
             route('home'), route('offers.index'), route('brands.index'), route('articles.index'),
         ]);
