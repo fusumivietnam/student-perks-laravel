@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicCmsImage;
 use Illuminate\Database\Eloquent\Model;
 
 class SiteSetting extends Model
@@ -23,6 +24,9 @@ class SiteSetting extends Model
         'block_ai_training',
         'google_verification',
         'bing_verification',
+        'logo_path',
+        'favicon_path',
+        'og_image_path',
     ];
 
     protected function casts(): array
@@ -36,6 +40,15 @@ class SiteSetting extends Model
     public static function current(): self
     {
         return app('site.settings');
+    }
+
+    public function brandingImageUrl(string $attribute): ?string
+    {
+        if (! in_array($attribute, ['logo_path', 'favicon_path', 'og_image_path'], true)) {
+            return null;
+        }
+
+        return PublicCmsImage::url($this->{$attribute}, 'branding');
     }
 
     public static function defaults(): array

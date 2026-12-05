@@ -24,9 +24,9 @@ final class PublicCmsImage
 
     public static function validPath(?string $path, string $directory): bool
     {
-        return in_array($directory, ['brands', 'articles'], true)
+        return in_array($directory, ['brands', 'articles', 'branding'], true)
             && is_string($path)
-            && preg_match('/\A(?:brands|articles)\/[A-Za-z0-9_\/-]+\.(?:jpe?g|png|webp)\z/iD', $path)
+            && preg_match('/\A(?:brands|articles|branding)\/[A-Za-z0-9_\/-]+\.(?:jpe?g|png|webp)\z/iD', $path)
             && str_starts_with($path, $directory.'/')
             && ! str_contains($path, '//')
             && ! str_contains($path, '..');
