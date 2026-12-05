@@ -5,13 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $__env->yieldContent('description', $site->seo_description) }}">
-    @php
-        $robots = $__env->yieldContent('robots', 'index,follow');
-        if (!($isPreview ?? false) && (!$site->indexing_enabled || (request()->has('page') && request()->routeIs('offers.index', 'search', 'brands.index', 'brands.show', 'categories.show', 'articles.index')))) {
-            $robots = 'noindex,follow';
-        }
-    @endphp
-    <meta name="robots" content="{{ $robots }}">
+    <meta name="robots" content="{{ ($isPreview ?? false) ? 'noindex,nofollow,noarchive' : (!$site->indexing_enabled || (request()->has('page') && request()->routeIs('offers.index', 'search', 'brands.index', 'brands.show', 'categories.show', 'articles.index')) ? 'noindex,follow' : $__env->yieldContent('robots', 'index,follow')) }}">
     @if(request()->routeIs('home'))
         @if(filled($site->google_verification))
             <meta name="google-site-verification" content="{{ $site->google_verification }}">
