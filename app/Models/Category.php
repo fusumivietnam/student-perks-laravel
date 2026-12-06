@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
-    protected $fillable = ['name', 'slug', 'description', 'is_published'];
+    protected $fillable = ['name', 'slug', 'description', 'is_published', 'seo_title', 'seo_description'];
 
     protected function casts(): array
     {
