@@ -32,16 +32,16 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3 focus:text-indigo-800 focus:shadow-lg">Skip to content</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3 focus:text-brand-strong focus:shadow-lg">Skip to content</a>
     <header class="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-4">
-            <a href="{{ route('home') }}" class="inline-flex min-h-11 w-fit max-w-full items-center gap-3 rounded-lg font-extrabold tracking-tight text-indigo-800 focus-visible:outline-2 focus-visible:outline-indigo-700">
+            <a href="{{ route('home') }}" class="inline-flex min-h-11 w-fit max-w-full items-center gap-3 rounded-lg font-extrabold tracking-tight text-brand-strong focus-visible:outline-2 focus-visible:outline-brand-primary">
                 <x-site-brand-mark :site="$site" />
                 <span class="min-w-0 wrap-anywhere">{{ $site->site_name }}</span>
             </a>
             <nav aria-label="Main navigation" class="grid min-w-0 grid-cols-2 gap-2 text-sm font-semibold text-slate-700 sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-5">
                 @foreach(['offers.index' => 'All offers', 'brands.index' => 'Brands', 'search' => 'Search', 'articles.index' => 'Guides'] as $destination => $label)
-                    <a class="inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-center hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-700 aria-[current=page]:border-indigo-300 aria-[current=page]:bg-indigo-50 aria-[current=page]:text-indigo-800 sm:shrink-0 sm:justify-start sm:rounded-md sm:border-0 sm:bg-transparent sm:px-1 sm:text-left sm:hover:bg-transparent sm:aria-[current=page]:underline sm:aria-[current=page]:underline-offset-8" href="{{ route($destination) }}" @if(request()->routeIs($destination)) aria-current="page" @endif>{{ $label }}</a>
+                    <a class="inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-center hover:border-indigo-200 hover:bg-indigo-50 hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-primary aria-[current=page]:border-indigo-300 aria-[current=page]:bg-indigo-50 aria-[current=page]:text-brand-strong sm:shrink-0 sm:justify-start sm:rounded-md sm:border-0 sm:bg-transparent sm:px-1 sm:text-left sm:hover:bg-transparent sm:aria-[current=page]:underline sm:aria-[current=page]:underline-offset-8" href="{{ route($destination) }}" @if(request()->routeIs($destination)) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
             </nav>
         </div>
@@ -52,11 +52,11 @@
     <footer class="mt-16 border-t border-slate-200 bg-white">
         <div class="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-600 sm:px-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
-                <span class="text-base font-extrabold text-indigo-800">{{ $site->site_name }}</span>
+                <span class="text-base font-extrabold text-brand-strong">{{ $site->site_name }}</span>
                 <nav aria-label="Information and policies" class="flex flex-wrap gap-x-6 gap-y-2">
                     @foreach(config('launch-pages', []) as $slug => $template)
                         @if($footerPages->contains($slug))
-                            <a class="inline-flex min-h-11 items-center rounded-md font-semibold hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-700" href="{{ route('pages.show', $slug) }}">{{ $template['label'] }}</a>
+                            <a class="inline-flex min-h-11 items-center rounded-md font-semibold hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-primary" href="{{ route('pages.show', $slug) }}">{{ $template['label'] }}</a>
                         @endif
                     @endforeach
                 </nav>

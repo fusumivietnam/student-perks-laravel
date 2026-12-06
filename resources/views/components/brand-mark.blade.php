@@ -4,7 +4,7 @@
     $logoUrl = \App\Support\PublicCmsImage::url($brand->logo_path, 'brands');
 @endphp
 
-<span {{ $attributes->class(['inline-flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bg-white font-extrabold text-indigo-800 shadow-sm', $class]) }} aria-hidden="true">
+<span {{ $attributes->class(['inline-flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bg-white font-extrabold text-brand-strong shadow-sm', $class]) }} aria-hidden="true">
     @if($logoUrl)
         <img src="{{ $logoUrl }}"
              alt=""
