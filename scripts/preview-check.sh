@@ -90,11 +90,30 @@ for route in /offers /brands /articles /search /admin/login; do
 done
 echo "PASS: Public catalog, search, guides and Filament login routes return HTTP 200."
 
-sitemap="$(curl -fsS --connect-timeout 3 --max-time 15 "$local_url/sitemap.xml")" \
-  || fail "Sitemap request failed."
-[[ "$sitemap" == *'<urlset '* && "$sitemap" == *'<loc>'* ]] \
-  || fail "Sitemap does not contain a valid URL listing."
-echo "PASS: Sitemap renders URL entries."
+# Pre-launch indexing mode deliberately disables sitemap discovery and its endpoint.
+# Read the effective application setting, not a guessed HTTP failure.
+indexing="$(docker compose exec -T app php artisan tinker --execute='echo \\App\\Models\\SiteSetting::current()->indexing_enabled ? "enabled" : "disabled";')"
+case "$indexing" in
+  enabled)
+    sitemap="$(curl -fsS --connect-timeout 3 --max-time 15 "$local_url/sitemap.xml")" \
+      || fail "Sitemap request failed."
+    [[ "$sitemap" == *'<urlset '* && "$sitemap" == *'<loc>'* ]] \
+      || fail "Sitemap does not contain a valid URL listing."
+    echo "PASS: Sitemap renders URL entries."
+    ;;
+  disabled)
+    [[ "$html" == *'name="robots" content="noindex,follow"'* ]] \
+      || fail "Pre-launch homepage must declare noindex,follow."
+    robots="$(curl -fsS --connect-timeout 3 --max-time 15 "$local_url/robots.txt")" \
+      || fail "Robots request failed."
+    [[ "$robots" != *'Sitemap:'* ]] || fail "Pre-launch robots.txt must not advertise a sitemap."
+    sitemap_status="$(curl -sS --connect-timeout 3 --max-time 15 -o /dev/null -w '%{http_code}' "$local_url/sitemap.xml")" \
+      || fail "Sitemap request failed."
+    [[ "$sitemap_status" == 404 ]] || fail "Pre-launch sitemap returned HTTP $sitemap_status (expected 404)."
+    echo "PASS: Pre-launch indexing policy and disabled sitemap."
+    ;;
+  *) fail "Unable to determine effective indexing policy." ;;
+esac
 
 for missing in /offers/preview-check-missing-offer /pages/preview-check-missing-page; do
   response_code="$(curl -sS --connect-timeout 3 --max-time 15 -o /dev/null -w '%{http_code}' "$local_url$missing")" \
