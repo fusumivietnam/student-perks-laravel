@@ -59,6 +59,30 @@ class BrandingSettingsTest extends TestCase
         Storage::disk('public')->assertExists($path);
     }
 
+    public function test_admin_cannot_save_svg_or_reference_unrelated_media(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Storage::disk('public')->put('brands/foreign.png', 'foreign image');
+        SiteSetting::updateOrCreate(['id' => 1], SiteSetting::defaults());
+
+        Livewire::test(SiteSettings::class)
+            ->set('data.logo_path', [UploadedFile::fake()->createWithContent(
+                'unsafe.svg',
+                '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+            )])
+            ->call('save')
+            ->assertHasErrors(['data.logo_path']);
+
+        Livewire::test(SiteSettings::class)
+            ->set('data.logo_path', ['brands/foreign.png'])
+            ->call('save')
+            ->assertHasErrors(['data.logo_path']);
+
+        $this->assertNull(SiteSetting::findOrFail(1)->logo_path);
+        Storage::disk('public')->assertExists('brands/foreign.png');
+    }
+
     public function test_branding_media_audit_includes_settings_without_deleting_files(): void
     {
         Storage::fake('public');
