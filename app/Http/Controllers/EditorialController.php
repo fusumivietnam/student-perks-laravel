@@ -107,24 +107,22 @@ class EditorialController extends Controller
     {
         abort_unless(SiteSetting::current()->indexing_enabled, 404);
 
-        $locations = collect([
-            route('home'), route('offers.index'), route('brands.index'), route('articles.index'),
-        ]);
+        $locations = collect(['home', 'offers.index', 'brands.index', 'articles.index'])
+            ->map(fn (string $name): array => ['url' => route($name), 'lastmod' => null]);
 
-        foreach (Brand::where('is_published', true)->pluck('slug') as $slug) {
-            $locations->push(route('brands.show', $slug));
-        }
-        foreach (Category::where('is_published', true)->pluck('slug') as $slug) {
-            $locations->push(route('categories.show', $slug));
-        }
-        foreach (Offer::current()->pluck('slug') as $slug) {
-            $locations->push(route('offers.show', $slug));
-        }
-        foreach (Article::published()->pluck('slug') as $slug) {
-            $locations->push(route('articles.show', $slug));
-        }
-        foreach (Page::published()->pluck('slug') as $slug) {
-            $locations->push(route('pages.show', $slug));
+        foreach ([
+            'brands.show' => Brand::where('is_published', true),
+            'categories.show' => Category::where('is_published', true),
+            'offers.show' => Offer::current(),
+            'articles.show' => Article::published(),
+            'pages.show' => Page::published(),
+        ] as $name => $query) {
+            foreach ($query->select(['id', 'slug', 'updated_at'])->lazyById() as $record) {
+                $locations->push([
+                    'url' => route($name, $record->slug),
+                    'lastmod' => $record->updated_at?->toAtomString(),
+                ]);
+            }
         }
 
         return response()->view('editorial.sitemap', ['locations' => $locations], 200, [

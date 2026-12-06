@@ -12,6 +12,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -53,6 +54,13 @@ class BrandResource extends Resource
                     ->helperText('JPEG, PNG or WebP; up to 4 MB.'),
                 Toggle::make('is_published')
                     ->required(),
+                Section::make('Search appearance')
+                    ->description('Optional metadata overrides. Leave blank to use the public name and description.')
+                    ->collapsed()
+                    ->schema([
+                        TextInput::make('seo_title')->maxLength(255),
+                        Textarea::make('seo_description')->maxLength(320)->columnSpanFull(),
+                    ]),
             ]);
     }
 

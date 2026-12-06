@@ -51,7 +51,9 @@ class OfferForm
                         TextInput::make('offer_type')
                             ->required()
                             ->maxLength(255)
-                            ->default('discount'),
+                            ->default('discount')
+                            ->datalist(config('catalog.offer_types'))
+                            ->helperText('Prefer an existing standard type. Legacy values remain editable to preserve existing filter URLs.'),
                         TextInput::make('offer_value')
                             ->maxLength(255),
                     ]),

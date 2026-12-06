@@ -136,6 +136,8 @@ class CatalogController extends Controller
         return view('catalog.offers', [
             'title' => $brand->name,
             'description' => $brand->description,
+            'seoTitle' => $brand->seo_title,
+            'seoDescription' => $brand->seo_description,
             'offers' => $this->offerCards()->whereBelongsTo($brand)->latest()->orderByDesc('id')->paginate(12),
             'brands' => collect(),
             'categories' => collect(),
@@ -154,6 +156,8 @@ class CatalogController extends Controller
         return view('catalog.offers', [
             'title' => $category->name,
             'description' => $category->description,
+            'seoTitle' => $category->seo_title,
+            'seoDescription' => $category->seo_description,
             'offers' => $this->offerCards()->whereBelongsTo($category)->latest()->orderByDesc('id')->paginate(12),
             'brands' => collect(),
             'categories' => collect(),
