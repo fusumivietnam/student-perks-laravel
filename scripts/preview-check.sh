@@ -92,7 +92,7 @@ echo "PASS: Public catalog, search, guides and Filament login routes return HTTP
 
 # Pre-launch indexing mode deliberately disables sitemap discovery and its endpoint.
 # Read the effective application setting, not a guessed HTTP failure.
-indexing="$(docker compose exec -T app php artisan tinker --execute='echo \\App\\Models\\SiteSetting::current()->indexing_enabled ? "enabled" : "disabled";')"
+indexing="$(docker compose exec -T app php artisan tinker --execute='echo \App\Models\SiteSetting::current()->indexing_enabled ? "enabled" : "disabled";')"
 case "$indexing" in
   enabled)
     sitemap="$(curl -fsS --connect-timeout 3 --max-time 15 "$local_url/sitemap.xml")" \
