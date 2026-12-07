@@ -40,6 +40,25 @@ if [[ -f .env ]] && grep -Eq '^APP_ENV=production[[:space:]]*$' .env; then
   echo "Refusing production .env. Run preview in a separate checkout." >&2
   exit 1
 fi
+
+# A prior snapshot is evidence of an initialized preview. Never silently recreate
+# missing data volumes after a devcontainer rebuild.
+if [[ -n "${CODESPACE_NAME:-}" ]]; then
+  backup_root="/workspaces/.student-perks-preview-backups/$CODESPACE_NAME"
+  if [[ -d "$backup_root" ]] && compgen -G "$backup_root/*/SHA256SUMS" >/dev/null; then
+    for volume in student-perks_postgres-data student-perks_app-storage; do
+      if ! docker volume inspect "$volume" >/dev/null 2>&1; then
+        echo "Existing preview snapshot found but $volume is missing. Stop: recover explicitly from $backup_root." >&2
+        exit 1
+      fi
+    done
+  fi
+  # Snapshot only when there is an existing database; never seed or restore implicitly.
+  if docker volume inspect student-perks_postgres-data >/dev/null 2>&1; then
+    bash scripts/preview-backup.sh
+  fi
+fi
+
 if [[ ! -f .env ]]; then
   cp .env.docker.example .env
   chmod 600 .env

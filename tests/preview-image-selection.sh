@@ -21,6 +21,7 @@ printf '%s\n' 'documentation' > docs/guide.md
 printf '%s\n' 'workflow' > .github/workflows/ci.yml
 printf '%s\n' 'acceptance test' > tests/FeatureTest.php
 printf '%s\n' 'preview launcher' > scripts/preview.sh
+printf '%s\n' 'preview snapshot' > scripts/preview-backup.sh
 git add -A
 git commit -qm nonruntime
 docs_revision="$(git rev-parse HEAD)"
