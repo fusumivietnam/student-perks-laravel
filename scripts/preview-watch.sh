@@ -18,7 +18,7 @@ case "${1:-}" in
       echo "Codespaces preview auto-sync already running."
       exit 0
     fi
-    command -v gh >/dev/null || { echo "GitHub CLI is required for CI-aware auto-sync." >&2; exit 1; }
+    command -v gh >/dev/null || { echo "GitHub CLI missing. In this existing Ubuntu Codespace, install with sudo apt-get update && sudo apt-get install -y gh; then restart watcher. Do not rebuild the dev container just to install gh." >&2; exit 1; }
     nohup bash scripts/preview-watch.sh run >> "$logfile" 2>&1 < /dev/null &
     echo "$!" > "$pidfile"
     echo "Preview auto-sync started (checks origin/main every 5 minutes). Log: $logfile"

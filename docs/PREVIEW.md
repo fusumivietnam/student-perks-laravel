@@ -6,7 +6,7 @@ Run the **actual Laravel 13 / Filament 5 / PostgreSQL 18 / Nginx** stack before 
 
 Use one existing Codespace as the canonical development/preview environment across devices. Resume it from [your Codespaces](https://github.com/codespaces); do not create a fresh one on each computer. Local Docker is an optional fallback. Keep the port private, stop when not needed, review retention and quota, and preserve important non-sensitive preview data separately before deleting or rebuilding a Codespace.
 
-1. If no suitable Codespace exists, open [the repository](https://github.com/fusumivietnam/student-perks-laravel) → **Code → Codespaces → Create codespace on main**. The repository's `.devcontainer/devcontainer.json` installs Docker inside the development container and forwards port **8080**.
+1. If no suitable Codespace exists, open [the repository](https://github.com/fusumivietnam/student-perks-laravel) → **Code → Codespaces → Create codespace on main**. The repository's `.devcontainer/devcontainer.json` installs Docker and GitHub CLI inside the development container and forwards port **8080**.
 2. The startup watcher initializes or resumes the preview automatically when clean main has a successful push CI run. Open the Ports panel after the service is ready.
 3. Open the **Ports** panel and open the forwarded **8080** link. Keep **Port Visibility = Private**; GitHub authenticates the creator of a private Codespace port.
 4. Check `/`, `/offers`, `/brands`, `/search`, `/articles` and `/admin`. Start with empty data; create sample content through Filament to test publishing.
@@ -20,10 +20,14 @@ Use one existing Codespace as the canonical development/preview environment acro
 
 The GitHub Codespaces configuration starts `scripts/preview-watch.sh` after startup (no new paid service, no GitHub PAT, no scheduled GitHub Actions). Once enabled, it updates only a **clean checked-out `main`** by `git fetch` + fast-forward. It reuses the existing healthy image after docs/CI/test-only commits and only runs the full launcher for runtime changes or recovery. It **does not** switch branches, reset local changes, delete data or run the demo seeder automatically. Do not commit secrets.
 
-**One-time activation in an existing running Codespace** (its new `postStartCommand` will also activate on the next Codespace restart):
+**One-time activation in an existing running Codespace** (do not rebuild the dev container just to add GitHub CLI):
+
+If `command -v gh` fails, install the Ubuntu package in the existing Codespace with `sudo apt-get update && sudo apt-get install -y gh`. This preserves the running Docker stack and avoids a dev container rebuild. New dev containers declare the official GitHub CLI Feature. Back up database and media before any future dev container rebuild; a full rebuild can remove Docker volumes.
+
 
 ```bash
-git pull --ff-only
+bash scripts/preview-watch.sh stop
+git pull --ff-only &&
 bash scripts/preview-watch.sh start
 ```
 
