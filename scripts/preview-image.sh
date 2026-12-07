@@ -20,3 +20,13 @@ preview_image_matches() {
     ':(exclude)scripts/preview-watch.sh' \
     ':(exclude)scripts/preview-image.sh'
 }
+
+# Only the latest push run of the canonical workflow for this exact main SHA qualifies.
+preview_ci_passed() {
+  local revision="$1" result
+  [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || return 1
+  result="$(gh api --method GET repos/fusumivietnam/student-perks-laravel/actions/workflows/ci.yml/runs \
+    -f branch=main -f event=push -f head_sha="$revision" -F per_page=1 \
+    --jq '.workflow_runs[0] | [.head_sha, .event, .head_branch, .status, .conclusion] | @tsv')" || return 1
+  [[ "$result" == "$revision"$'\t'push$'\t'main$'\t'completed$'\t'success ]]
+}

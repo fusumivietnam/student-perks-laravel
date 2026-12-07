@@ -14,6 +14,15 @@ for arg in "$@"; do
   esac
 done
 
+for command in docker openssl awk curl; do
+  command -v "$command" >/dev/null || { echo "Missing required command: $command" >&2; exit 1; }
+done
+docker compose version >/dev/null
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker daemon unavailable. Start Docker Desktop / Docker Engine, or resume the existing Codespace. Source and data unchanged." >&2
+  exit 1
+fi
+
 if [[ "$update" == true ]]; then
   command -v git >/dev/null || { echo "Git is required for --update." >&2; exit 1; }
   # Never discard local modifications or force reset; pull must fast-forward.
@@ -25,10 +34,6 @@ PREVIEW_SOURCE_SHA="$(git rev-parse HEAD)"
 export PREVIEW_SOURCE_SHA
 echo "Source revision: ${PREVIEW_SOURCE_SHA:0:12}"
 
-for command in docker openssl awk curl; do
-  command -v "$command" >/dev/null || { echo "Missing required command: $command" >&2; exit 1; }
-done
-docker compose version >/dev/null
 
 # Never transform a production installation into a preview.
 if [[ -f .env ]] && grep -Eq '^APP_ENV=production[[:space:]]*$' .env; then
