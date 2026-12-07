@@ -18,7 +18,8 @@ preview_image_matches() {
     ':(exclude)scripts/preview.sh' \
     ':(exclude)scripts/preview-check.sh' \
     ':(exclude)scripts/preview-watch.sh' \
-    ':(exclude)scripts/preview-image.sh'
+    ':(exclude)scripts/preview-image.sh' \
+    ':(exclude)scripts/preview-backup.sh'
 }
 
 # Only the latest push run of the canonical workflow for this exact main SHA qualifies.
