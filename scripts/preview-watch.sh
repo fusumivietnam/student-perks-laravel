@@ -18,6 +18,7 @@ case "${1:-}" in
       echo "Codespaces preview auto-sync already running."
       exit 0
     fi
+    command -v gh >/dev/null || { echo "GitHub CLI is required for CI-aware auto-sync." >&2; exit 1; }
     nohup bash scripts/preview-watch.sh run >> "$logfile" 2>&1 < /dev/null &
     echo "$!" > "$pidfile"
     echo "Preview auto-sync started (checks origin/main every 5 minutes). Log: $logfile"
@@ -40,6 +41,7 @@ case "${1:-}" in
     [[ -n "${CODESPACE_NAME:-}" ]] || { echo "Codespaces only." >&2; exit 1; }
     trap 'rm -f "$pidfile"' EXIT
     last_failed_revision=""
+    checked_revision=""
     while true; do
       # Do not touch a working tree with edits, or a checked-out feature branch.
       if [[ "$(git symbolic-ref --short -q HEAD || true)" != "main" ]] \
@@ -59,9 +61,11 @@ case "${1:-}" in
         fi
         if ! git merge-base --is-ancestor "$local_sha" "$remote"; then
           echo "$(date -u +%FT%TZ) Local main diverged; refusing reset."
-        elif [[ "$remote" != "$local_sha" ]] || ! preview_image_matches "$image_sha" "$local_sha"; then
+        elif [[ "$remote" != "$local_sha" || "$checked_revision" != "$local_sha" ]] || ! preview_image_matches "$image_sha" "$local_sha" || ! curl -fsS --connect-timeout 3 --max-time 10 http://127.0.0.1:8080/up >/dev/null; then
           if [[ "$last_failed_revision" == "$remote" ]]; then
             echo "$(date -u +%FT%TZ) Skipping failed revision ${remote:0:12} until watcher restart or a new commit."
+          elif ! preview_ci_passed "$remote"; then
+            echo "$(date -u +%FT%TZ) Waiting for verified main CI at ${remote:0:12}; preview unchanged."
           else
             echo "$(date -u +%FT%TZ) Updating preview to ${remote:0:12}."
             if git merge --ff-only "$remote"; then
@@ -70,9 +74,11 @@ case "${1:-}" in
               # A failed health/asset check falls back to the normal launcher.
               if preview_image_matches "$image_sha" "$remote" && bash scripts/preview-check.sh; then
                 last_failed_revision=""
+                checked_revision="$remote"
                 echo "$(date -u +%FT%TZ) Non-runtime update fast-forwarded; healthy preview reused."
               elif bash scripts/preview.sh; then
                 last_failed_revision=""
+                checked_revision="$remote"
                 echo "$(date -u +%FT%TZ) Preview updated and checks passed."
               else
                 last_failed_revision="$remote"

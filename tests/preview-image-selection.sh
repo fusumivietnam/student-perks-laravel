@@ -49,3 +49,25 @@ if preview_image_matches "$app_revision" "$docs_revision"; then
 fi
 
 printf '%s\n' 'PASS: docs-only reuse, application rebuild, exact match and stale-label guard.'
+
+# Stub the GitHub CLI: exact successful main push only, never PR/pending/failed/empty results.
+gh() { printf '%s\n' "$mock_ci"; }
+mock_ci="$app_revision"$'\t'push$'\t'main$'\t'completed$'\t'success
+preview_ci_passed "$app_revision"
+for mock_ci in \
+  "$base"$'\t'push$'\t'main$'\t'completed$'\t'success \
+  "$app_revision"$'\t'pull_request$'\t'main$'\t'completed$'\t'success \
+  "$app_revision"$'\t'push$'\t'main$'\t'in_progress$'\t' \
+  "$app_revision"$'\t'push$'\t'main$'\t'completed$'\t'failure \
+  ""; do
+  if preview_ci_passed "$app_revision"; then
+    echo "FAIL: unverified CI accepted" >&2
+    exit 1
+  fi
+done
+gh() { return 1; }
+if preview_ci_passed "$app_revision"; then
+  echo "FAIL: API error accepted" >&2
+  exit 1
+fi
+echo "PASS: exact main CI success required; API errors fail closed."

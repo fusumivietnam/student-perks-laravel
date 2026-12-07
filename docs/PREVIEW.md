@@ -4,14 +4,13 @@ Run the **actual Laravel 13 / Filament 5 / PostgreSQL 18 / Nginx** stack before 
 
 ## GitHub Codespaces (recommended for browser-based work)
 
-1. Open [the repository](https://github.com/fusumivietnam/student-perks-laravel) → **Code → Codespaces → Create codespace on main**. The repository's `.devcontainer/devcontainer.json` installs Docker inside the development container and forwards port **8080**.
-2. In the Codespaces terminal run **once**:
-   ```bash
-   bash scripts/preview.sh
-   ```
+Use one existing Codespace as the canonical development/preview environment across devices. Resume it from [your Codespaces](https://github.com/codespaces); do not create a fresh one on each computer. Local Docker is an optional fallback. Keep the port private, stop when not needed, review retention and quota, and preserve important non-sensitive preview data separately before deleting or rebuilding a Codespace.
+
+1. If no suitable Codespace exists, open [the repository](https://github.com/fusumivietnam/student-perks-laravel) → **Code → Codespaces → Create codespace on main**. The repository's `.devcontainer/devcontainer.json` installs Docker inside the development container and forwards port **8080**.
+2. The startup watcher initializes or resumes the preview automatically when clean main has a successful push CI run. Open the Ports panel after the service is ready.
 3. Open the **Ports** panel and open the forwarded **8080** link. Keep **Port Visibility = Private**; GitHub authenticates the creator of a private Codespace port.
 4. Check `/`, `/offers`, `/brands`, `/search`, `/articles` and `/admin`. Start with empty data; create sample content through Filament to test publishing.
-5. The Codespaces `postStartCommand` starts a watcher on startup/resume. Every five minutes it checks clean `main`, fast-forwards when needed and compares runtime-relevant Git changes with the running Docker image. Docs/CI/test-only updates use a **read-only preview health check**, without Docker rebuild, Compose restart or migration. Runtime changes use the normal launcher. Use `bash scripts/preview.sh --update` only for an immediate update; `--rebuild` is an explicit override for uncommitted runtime changes.
+5. The Codespaces `postStartCommand` starts a watcher on startup/resume. Every five minutes it checks clean `main`, checks the latest canonical Laravel CI push run for the exact remote SHA (using the existing authenticated GitHub CLI), fast-forwards only after success and compares runtime-relevant Git changes with the running Docker image. Docs/CI/test-only updates use a **read-only preview health check**, without Docker rebuild, Compose restart or migration. Runtime changes use the normal launcher. Use `bash scripts/preview.sh --update` only for an immediate update; `--rebuild` is an explicit override for uncommitted runtime changes.
 
 **Admin account:** run `docker compose exec app php artisan make:filament-user`, then promote only the intended account using `docker compose exec app php artisan tinker` and `App\\Models\\User::where('email', 'YOUR_EMAIL')->update(['is_admin' => true]);`. There is no default admin password or public registration.
 
@@ -28,7 +27,7 @@ git pull --ff-only
 bash scripts/preview-watch.sh start
 ```
 
-The watcher checks the checked-out commit and thereafter new commits while the Codespace is running. **If the watcher was already running before PR #46, restart it once after the source update** using `bash scripts/preview-watch.sh stop && bash scripts/preview-watch.sh start` so the running Bash process loads the new logic. Check or disable it without touching the application:
+The watcher checks startup health and thereafter new commits while the Codespace is running. A missing, failed, pending or inaccessible CI result leaves preview unchanged. GitHub CLI must already be authenticated with Actions read access; do not create or paste a PAT just to enable the watcher. A stopped or unhealthy stack gets one recovery attempt per approved revision per watcher session. Manual launcher commands remain explicit overrides, not a CI approval mechanism. **If the watcher was already running before this update, restart it once after the source update** using `bash scripts/preview-watch.sh stop && bash scripts/preview-watch.sh start` so the running Bash process loads the new logic. Check or disable it without touching the application:
 
 ```bash
 bash scripts/preview-watch.sh status

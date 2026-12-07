@@ -27,7 +27,7 @@ The application provides public offer discovery, brand/category pages, editorial
 
 ## Private preview (no production domain required)
 
-Run the real Docker stack on your computer or in GitHub Codespaces using `bash scripts/preview.sh`. On later updates use `bash scripts/preview.sh --update` to fast-forward Git and automatically rebuild a stale Docker image without deleting any data. Codespaces port 8080 stays **Private** by default. See [Preview guide](docs/PREVIEW.md) for setup, admin access and safe test-data handling.
+Prefer one existing GitHub Codespace across computers. Its startup watcher synchronizes clean main after exact-revision push CI succeeds and starts or recovers the private preview without repeated manual commands. Local Docker is a fallback: use `bash scripts/preview.sh --update` for an intentional update after starting Docker. Codespaces port 8080 stays **Private** by default. See [Preview guide](docs/PREVIEW.md) for setup, admin access and safe test-data handling.
 
 ## Docker quick start
 
@@ -65,7 +65,7 @@ The GitHub repository is authoritative, not chat conversations. [SOT policy](doc
 
 ## Configuration and UI policy
 
-Editable business content and branding belong in validated CMS settings; deployment-specific values and secrets belong in Laravel configuration and `.env`; TLS and server controls belong in infrastructure. Centralize presentation tokens and reuse Blade/Filament components. Site-wide settings, indexing controls and expanded SEO configuration are the next approved pre-launch scope, not yet an implemented feature claim. See [product specification](docs/PRODUCT.md) and [architecture](docs/ARCHITECTURE.md).
+Editable business content and branding belong in validated CMS settings; deployment-specific values and secrets belong in Laravel configuration and `.env`; TLS and server controls belong in infrastructure. Centralize presentation tokens and reuse Blade/Filament components. Site-wide settings, indexing controls and expanded SEO configuration are implemented; populated preview and production acceptance remain separate gates. See [product specification](docs/PRODUCT.md) and [architecture](docs/ARCHITECTURE.md).
 
 ## Documentation
 
