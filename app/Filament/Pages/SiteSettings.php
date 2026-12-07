@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\SiteSetting;
+use App\Support\PublicCmsImage;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
@@ -13,6 +14,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
 class SiteSettings extends Page
@@ -112,7 +114,17 @@ class SiteSettings extends Page
     {
         abort_unless(static::canAccess(), 403);
 
-        SiteSetting::updateOrCreate(['id' => 1], $this->form->getState());
+        $data = $this->form->getState();
+
+        foreach (['logo_path', 'favicon_path', 'og_image_path'] as $attribute) {
+            if (filled($data[$attribute] ?? null) && ! PublicCmsImage::url($data[$attribute], 'branding')) {
+                throw ValidationException::withMessages([
+                    'data.'.$attribute => 'Select a valid branding image.',
+                ]);
+            }
+        }
+
+        SiteSetting::updateOrCreate(['id' => 1], $data);
 
         app()->forgetInstance('site.settings');
 

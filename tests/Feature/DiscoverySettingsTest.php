@@ -26,7 +26,10 @@ class DiscoverySettingsTest extends TestCase
             ->assertSee('Allow: /')
             ->assertSee('Disallow: /admin')
             ->assertDontSee('Sitemap:');
-        $this->get('/sitemap.xml')->assertNotFound();
+        $this->get('/sitemap.xml')->assertNotFound()
+            ->assertSee('content="noindex,nofollow"', false);
+        $this->get('/offers/missing-offer')->assertNotFound()
+            ->assertSee('content="noindex,nofollow"', false);
     }
 
     public function test_public_policy_retains_search_exclusions_and_sitemap(): void
