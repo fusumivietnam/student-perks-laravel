@@ -6,7 +6,7 @@ Issue [#157](https://github.com/fusumivietnam/student-perks-laravel/issues/157) 
 
 Pin the official [v1.4.8 release](https://github.com/github/spec-kit/releases/tag/v1.4.8). See the upstream [existing-project guide](https://github.com/github/spec-kit/blob/v1.4.8/docs/how-to/existing-projects.md), [installation](https://github.com/github/spec-kit/blob/v1.4.8/docs/installation.md) and [quickstart](https://github.com/github/spec-kit/blob/v1.4.8/docs/quickstart.md). Python 3.11+ and uv are developer-only prerequisites. Do not install on production, modify Composer/npm lockfiles, or add an Actions workflow.
 
-Initialization is **not yet executed** by this governance seed. In a clean, dedicated adoption branch in Codespaces/WSL, use:
+Official initialization was completed in Codespaces using Spec Kit v1.4.8, Codex integration and Bash scripts. Generated scaffold and agent skills are retained in Git. The following commands document the original setup procedure; do not reinitialize an existing checkout unnecessarily. In a clean, dedicated adoption branch in Codespaces/WSL, use:
 
 ```bash
 uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.8
