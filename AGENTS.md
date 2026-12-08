@@ -65,6 +65,10 @@ For infrastructure: reproducible Docker build, PostgreSQL migrations and tests, 
 
 Follow the [Ponytail ladder](https://ponytail.dev/): first ask whether code is needed; reuse existing code; use PHP/Laravel native features; use Filament/Livewire built-ins and installed dependencies; only then write the minimum missing code. Avoid layers, helper classes, new dependencies or CI workflows without a concrete need. Preserve validation, access control, security, data integrity, accessibility and tests on nontrivial logic. Record intentionally deferred features and unverified checks in the PR. No benchmark percentage is assumed for this project.
 
+## Spec-driven development
+
+Owner-approved Issue #157 permits a narrow repository governance exception during the production runtime freeze. Follow [Spec Kit adoption](docs/SPEC_KIT.md) and [.specify/memory/constitution.md](.specify/memory/constitution.md) for approved substantive changes. GitHub Issues and Project #5 remain canonical; feature-local tasks are implementation artifacts, not a parallel roadmap. No production activation or runtime change follows from governance adoption. Use existing lightweight bug-fix flow for small verified defects.
+
 ## Delivery
 
 Prefer one cohesive feature PR over many micro-PRs. Run relevant checks before merge; do not override failed checks. Verify the exact PR head SHA before squash merge; inspect post-merge checks when available. Keep main releasable. Group work by business outcome, and do not request preview rebuilds after each PR. Once MVP scope is satisfied, perform final audit and candidate freeze under `docs/DELIVERY.md`; thereafter fix only verified defects, security issues, data integrity issues and launch blockers. Do not alter old Next.js repository or launch DNS without explicit authorization. Production changes require backup, rollback and approval.
