@@ -1,6 +1,6 @@
 # Spec Kit adoption — independent governance
 
-Issue [#157](https://github.com/fusumivietnam/student-perks-laravel/issues/157) records owner approval to separate governance from M4. M4 #4 remains open and public launch HOLD; production stays on the accepted runtime revision a013be60b2ba10a0a022881d280058e31d32b533.
+Issue [#157](https://github.com/fusumivietnam/student-perks-laravel/issues/157) records owner approval to separate governance from M4. M4 [#4](https://github.com/fusumivietnam/student-perks-laravel/issues/4) remains open for deferred recovery verification; public launch was accepted by the owner under an explicit recovery exception in December 2026. Production acceptance evidence identifies runtime revision `a013be60b2ba10a0a022881d280058e31d32b533`. Spec Kit adoption does not authorize a production deployment.
 
 ## Upstream and installation
 
@@ -44,4 +44,4 @@ Link feature artifacts to the canonical GitHub Issue; the Project #5 board remai
 
 ## CI and release boundary
 
-Existing required app check is unchanged. New .specify/ or agent paths are not currently allowlisted as documentation-only, so full CI may run; preview may rebuild. Do not modify the classifier or runtime to avoid this. The Docker build context excludes .agents/ and .specify/ to keep developer-only tooling out of the application image; the native release already uses an explicit runtime file allowlist. This packaging boundary does not authorize a production rebuild or deployment. No production deploy, indexing change, launch approval or closure of M4 follows from this PR. Merge only after exact-head mandatory CI and the integration acceptance in #157.
+Existing required app check is unchanged. New .specify/ or agent paths are not currently allowlisted as documentation-only, so full CI may run; preview may rebuild. Do not modify the classifier or runtime to avoid this. The Docker build context excludes .agents/ and .specify/ to keep developer-only tooling out of the application image; the native release already uses an explicit runtime file allowlist. This packaging boundary does not authorize a production rebuild or deployment. No production deploy, indexing change, launch approval or closure of M4 follows from this PR. Adoption PR #158 was merged after exact-head mandatory CI. The remaining live Codex skill discovery/invocation is deferred to a real approved task under #157; no speculative feature is needed to test it.
